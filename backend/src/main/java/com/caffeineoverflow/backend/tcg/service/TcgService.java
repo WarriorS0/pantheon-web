@@ -23,6 +23,16 @@ public class TcgService {
         return cardRepository.findAll();
     }
 
+    public List<Card> getCards(Boolean exclusive, Integer rarity) {
+        if (rarity != null && rarity < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La rareté ne peut pas être négative."
+            );
+        }
+        return cardRepository.findFiltered(exclusive, rarity);
+    }
+
     public Optional<Card> getCard(int id) {
         return cardRepository.findById(id);
     }

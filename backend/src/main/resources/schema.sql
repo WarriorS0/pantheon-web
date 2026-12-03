@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS cards (
     attack      INTEGER NOT NULL DEFAULT 0 CHECK (attack >= 0),
     hit_points  INTEGER NOT NULL DEFAULT 0 CHECK (hit_points >= 0),
     rarity      INTEGER NOT NULL DEFAULT 1 CHECK (rarity >= 0),
+    exclusive   INTEGER NOT NULL DEFAULT 1 CHECK (exclusive IN (0, 1)),
     image_url   TEXT,
     description TEXT    NOT NULL DEFAULT ''
 );

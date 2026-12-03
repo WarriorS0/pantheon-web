@@ -12,6 +12,7 @@ public record Card(
         int attack,
         @JsonProperty("hit_points") int hitPoints,
         int rarity,
+        boolean exclusive,
         @JsonProperty("image_url") String imageUrl,
         String description
 ) {

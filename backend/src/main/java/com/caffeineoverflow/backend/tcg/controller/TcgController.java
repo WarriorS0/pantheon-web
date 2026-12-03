@@ -25,8 +25,10 @@ public class TcgController {
 
     /** GET /api/v1/tcg/card -> { "card_list": [ ... ] } */
     @GetMapping("/card")
-    public Map<String, Object> getAllCards() {
-        return Map.of("card_list", tcgService.getAllCards());
+    public Map<String, Object> getAllCards(
+            @RequestParam(name = "exclusive", required = false) Boolean exclusive,
+            @RequestParam(name = "rarity", required = false) Integer rarity) {
+        return Map.of("card_list", tcgService.getCards(exclusive, rarity));
     }
 
     /** GET /api/v1/tcg/card/{id} -> a single card, or 404 */
