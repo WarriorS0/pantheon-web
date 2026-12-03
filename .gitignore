@@ -45,3 +45,4 @@ secrets.yml
 node_modules
 /.kotlin/
 tags
+.idea/
