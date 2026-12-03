@@ -1,11 +1,11 @@
-`./api/v1/create-session`
+`GET ./api/v1/create-session`
 
 `Generate and returns session id`
 ```
 { id:<id:int> }
 ```
 
-`./api/v1/get-session?id=<id>`
+`GET ./api/v1/get-session?id=<id>`
 
  `Parameter: id:int (mandatory)`
 
@@ -13,14 +13,14 @@
 HTTP Code = 204 if session exists else 404
 ```
 
-`./api/v1/ok`
+`GET ./api/v1/ok`
 
 ```
 {
 }
 ```
 
-`./api/v1/tcg/filters`
+`GET ./api/v1/tcg/filters`
 ```
 {
   "rarity": [
@@ -37,7 +37,7 @@ HTTP Code = 204 if session exists else 404
 }
 ```
 
-`./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}`
+`GET ./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}`
 
 ```
 Parameters:
@@ -63,7 +63,7 @@ Parameters:
 }
 ```
 
-`./api/v1/tcg/card/{id}`
+`GET ./api/v1/tcg/card/{id}`
 
 ```
 {
@@ -78,7 +78,7 @@ Parameters:
 }
 ```
 
-`./api/v1/tcg/fight?origin={id}&opponent={id}&origin_hp={value}&opponent_hp={value}`
+`GET ./api/v1/tcg/fight?origin={id}&opponent={id}&origin_hp={value}&opponent_hp={value}`
 
 ```
 Parameters:
