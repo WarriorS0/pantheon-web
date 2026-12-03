@@ -11,3 +11,15 @@ CREATE TABLE IF NOT EXISTS cards (
     image_url   TEXT,
     description TEXT    NOT NULL DEFAULT ''
 );
+
+CREATE TABLE IF NOT EXISTS session (
+    id INTEGER PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS session_cards (
+    session_id INTEGER NOT NULL,
+    card_id    INTEGER NOT NULL,
+    PRIMARY KEY (session_id, card_id),
+    FOREIGN KEY (session_id) REFERENCES session(id) ON DELETE CASCADE,
+    FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE
+);
