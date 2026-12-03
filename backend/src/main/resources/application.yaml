@@ -3,3 +3,19 @@ server:
 spring:
   application:
     name: backend
+
+  datasource:
+    # File created next to the working directory on first launch.
+    # foreign_keys=on: SQLite ignores FOREIGN KEY constraints unless enabled per connection.
+    url: jdbc:sqlite:./pantheon.db?foreign_keys=on
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      # SQLite allows a single writer at a time: one connection avoids SQLITE_BUSY errors.
+      maximum-pool-size: 1
+
+  sql:
+    init:
+      # SQLite is not an "embedded" database for Spring, so the default mode would skip the scripts.
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
