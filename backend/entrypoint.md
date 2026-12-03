@@ -33,16 +33,22 @@ HTTP Code = 204 if session exists else 404
   "exclusive": [
     { "name": "Non-exclusive", "value": false },
     { "name": "Exclusive", "value": true }
+  ],
+  "period": [
+    { "name": "Past", "value": 1 },
+    { "name": "Present", "value": 2 },
+    { "name": "Future", "value": 3 }
   ]
 }
 ```
 
-`GET ./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}`
+`GET ./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}&period={value:int}`
 
 ```
 Parameters:
     exclusive:boolean (optional)
     rarity:int (optional)
+    period:int (optional)
 ```
 
 ```
@@ -55,6 +61,7 @@ Parameters:
             hit_points: <value:int>
             rarity: <value:int>
             exclusive: <value:boolean>
+            period: <value:int>
             image_url: <url:URL>
             description: <description:string>
         },
@@ -73,6 +80,7 @@ Parameters:
     hit_points: <value:int>
     rarity: <value:int>
     exclusive: <value:boolean>
+    period: <value:int>
     image_url: <url:URL>
     description: <description:string>
 }

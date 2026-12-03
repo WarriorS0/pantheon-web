@@ -18,7 +18,8 @@ public class TcgController {
 
     public record FiltersResponse(
             List<FilterOption<Integer>> rarity,
-            List<FilterOption<Boolean>> exclusive
+            List<FilterOption<Boolean>> exclusive,
+            List<FilterOption<Integer>> period
     ) {
     }
 
@@ -37,8 +38,9 @@ public class TcgController {
     @GetMapping("/card")
     public Map<String, Object> getAllCards(
             @RequestParam(name = "exclusive", required = false) Boolean exclusive,
-            @RequestParam(name = "rarity", required = false) Integer rarity) {
-        return Map.of("card_list", tcgService.getCards(exclusive, rarity));
+            @RequestParam(name = "rarity", required = false) Integer rarity,
+            @RequestParam(required = false) Integer period) {
+        return Map.of("card_list", tcgService.getCards(exclusive, rarity, period));
     }
 
     /** GET /api/v1/tcg/card/{id} -> a single card, or 404 */
@@ -87,6 +89,12 @@ public class TcgController {
                 new FilterOption<>("Exclusive", true)
         );
 
-        return new FiltersResponse(rarities, exclusives);
+        List<FilterOption<Integer>> periods = List.of(
+                new FilterOption<>("Past", 1),
+                new FilterOption<>("Present", 2),
+                new FilterOption<>("Future", 3)
+        );
+
+        return new FiltersResponse(rarities, exclusives, periods);
     }
 }
