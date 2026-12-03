@@ -81,6 +81,37 @@ public class CardRepository {
                 .optional();
     }
 
+    public List<Card> findAvailableForDraw(int sessionId, int period) {
+        return jdbc.sql("""
+                    SELECT c.*
+                    FROM cards c
+                    WHERE c.exclusive = 0
+                      AND c.period = :period
+                      AND c.rarity BETWEEN 1 AND 5
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM session_cards sc
+                          WHERE sc.session_id = :sessionId
+                            AND sc.card_id = c.id
+                      )
+                    ORDER BY c.rarity ASC, c.id ASC
+                    """)
+                .param("sessionId", sessionId)
+                .param("period", period)
+                .query(CARD_MAPPER)
+                .list();
+    }
+
+    public void addCardToSession(int sessionId, int cardId) {
+        jdbc.sql("""
+                    INSERT INTO session_cards (session_id, card_id)
+                    VALUES (:sessionId, :cardId)
+                    """)
+                .param("sessionId", sessionId)
+                .param("cardId", cardId)
+                .update();
+    }
+
     /** Inserts a card and returns it with its generated id. */
     public Card insert(Card card) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
