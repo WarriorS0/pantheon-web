@@ -5,7 +5,13 @@
 }
 ```
 
-`./api/v1/tcg/card/`
+`./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}`
+
+```
+Parameters:
+    exclusive:boolean (optional)
+    rarity:int (optional)
+```
 
 ```
 {
@@ -16,6 +22,7 @@
             attack: <value:int>
             hit_points: <value:int>
             rarity: <value:int>
+            exclusive: <value:boolean>
             image_url: <url:URL>
             description: <description:string>
         },
@@ -33,12 +40,21 @@
     attack: <value:int>
     hit_points: <value:int>
     rarity: <value:int>
+    exclusive: <value:boolean>
     image_url: <url:URL>
     description: <description:string>
 }
 ```
 
 `./api/v1/tcg/fight?origin={id}&opponent={id}&origin_hp={value}&opponent_hp={value}`
+
+```
+Parameters:
+    origin:int (mandatory)
+    opponent:int (mandatory)
+    origin_hp:int (mandatory)
+    opponent_hp:int (mandatory)
+```
 
 ```
 {
