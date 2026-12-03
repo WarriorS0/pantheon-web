@@ -134,9 +134,9 @@ let activeBooth = null;
 const transition = {
   active: false,
   tick: 0,
-  fadeInEnd: 14,   // ~0.22s : fondu d'entrée rapide
-  holdEnd: 62,     // ~0.77s de pause figée pour lire départ / arrivée
-  duration: 76,    // ~1.2s au total (~0.22s de fondu de sortie à la fin)
+  fadeInEnd: 8,
+  holdEnd: 84,
+  duration: 100,
   dir: "up",
   fromFloorLabel: "",
   targetFloorIdx: 0,
@@ -304,6 +304,36 @@ function updateTransition() {
   }
 }
 
+function splitFloorLabel(label) {
+  if (!label) return ["ÉTAGE", ""];
+  const parts = label.split("·").map((s) => s.trim());
+  if (parts.length >= 2) {
+    return [parts[0], parts.slice(1).join(" · ").replace(/–/g, " - ")];
+  }
+  return [label, ""];
+}
+
+function drawFloorBox(x, y, w, h, lines, borderColor, isActive) {
+  ctx.save();
+  ctx.fillStyle = isActive ? "#172033" : "#0e131d";
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = isActive ? 2.5 : 1.5;
+  ctx.strokeRect(x, y, w, h);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 12px monospace";
+  ctx.fillText(lines[0] || "", x + w / 2, y + 22);
+
+  if (lines[1]) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px monospace";
+    ctx.fillText(lines[1], x + w / 2, y + 40);
+  }
+  ctx.restore();
+}
+
 function drawTransitionOverlay() {
   if (!transition.active) return;
 
@@ -320,8 +350,8 @@ function drawTransitionOverlay() {
   }
 
   const targetFloor = FLOORS[transition.targetFloorIdx];
-  const boxW = 480;
-  const boxH = 132;
+  const boxW = 540;
+  const boxH = 152;
   const boxX = (canvas.width - boxW) / 2;
   const boxY = (canvas.height - boxH) / 2;
 
@@ -338,61 +368,88 @@ function drawTransitionOverlay() {
     ctx.lineWidth = 2;
     ctx.strokeRect(boxX, boxY, boxW, boxH);
 
+    // Titre en haut
     ctx.textAlign = "center";
-    const modeLabel = transition.dir === "up" ? "MONTÉE D'ÉTAGE" : "DESCENTE D'ÉTAGE";
-    ctx.fillStyle = transition.dir === "up" ? "#7dd3fc" : "#fcd34d";
+    const isUp = transition.dir === "up";
+    const modeLabel = isUp ? "MONTÉE D'ÉTAGE" : "DESCENTE D'ÉTAGE";
+    ctx.fillStyle = isUp ? "#7dd3fc" : "#fcd34d";
     ctx.font = "bold 13px monospace";
-    ctx.fillText(modeLabel, canvas.width / 2, boxY + 26);
+    ctx.fillText(modeLabel, canvas.width / 2, boxY + 22);
 
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "12px monospace";
-    ctx.fillText(`DÉPART  : ${transition.fromFloorLabel || "ÉTAGE 0"}`, canvas.width / 2, boxY + 52);
+    // Cases Départ (gauche) et Arrivée (droite)
+    const cardW = 165;
+    const cardH = 52;
+    const cardY = boxY + 34;
+    const leftCardX = boxX + 22;
+    const rightCardX = boxX + boxW - cardW - 22;
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13px monospace";
-    ctx.fillText(`ARRIVÉE : ${targetFloor.label}`, canvas.width / 2, boxY + 74);
+    const fromLines = splitFloorLabel(transition.fromFloorLabel || "ÉTAGE 0 · 2006–2016");
+    const toLines = splitFloorLabel(targetFloor.label);
 
-    // Flèche qui grandit depuis sa base fixe (gauche->droite en montée, droite->gauche en descente)
-    const trackX = boxX + 44;
-    const trackW = boxW - 88;
-    const arrowY = boxY + 104;
-    const rawP = Math.max(0, Math.min(1, transition.tick / transition.duration));
+    const accent = isUp ? "#38bdf8" : "#f59e0b";
+    drawFloorBox(leftCardX, cardY, cardW, cardH, fromLines, isUp ? "#334155" : accent, !isUp);
+    drawFloorBox(rightCardX, cardY, cardW, cardH, toLines, isUp ? accent : "#334155", isUp);
 
-    // Rail discret en fond
+    // Flèche entre les deux cases : la base reste fixe, le corps s'allonge et atteint le bout avant la fin
+    const trackStartX = leftCardX + cardW + 14;
+    const trackEndX = rightCardX - 14;
+    const trackW = Math.max(20, trackEndX - trackStartX);
+    const arrowY = cardY + cardH / 2;
+
+    // On fait arriver la flèche au bout à 82% de la durée totale (donc bien visible avant le fade-out)
+    const arrowEndTick = Math.max(1, Math.floor(transition.duration * 0.82));
+    const arrowProgress = Math.max(0, Math.min(1, transition.tick / arrowEndTick));
+
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(trackX, arrowY);
-    ctx.lineTo(trackX + trackW, arrowY);
+    ctx.moveTo(trackStartX, arrowY);
+    ctx.lineTo(trackEndX, arrowY);
     ctx.stroke();
 
-    const isUp = transition.dir === "up";
-    const baseX = isUp ? trackX : trackX + trackW;
+    const baseX = isUp ? trackStartX : trackEndX;
     const headX = isUp
-      ? trackX + rawP * trackW
-      : trackX + (1 - rawP) * trackW;
+      ? trackStartX + arrowProgress * trackW
+      : trackEndX - arrowProgress * trackW;
 
     const arrowColor = isUp ? "#38bdf8" : "#f59e0b";
+    const tipDir = isUp ? 1 : -1;
+    const headLen = 15;
+    const headHalfH = 9;
+
+    // On arrête le corps juste sous la pointe pour qu'il ne la traverse pas
+    const bodyEndX = Math.abs(headX - baseX) > headLen * 0.6
+      ? headX - tipDir * (headLen * 0.65)
+      : headX;
+
     ctx.strokeStyle = arrowColor;
     ctx.fillStyle = arrowColor;
     ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-    // Corps de la flèche (ancré sur baseX)
-    if (Math.abs(headX - baseX) > 2) {
+    if (Math.abs(bodyEndX - baseX) > 2) {
       ctx.beginPath();
       ctx.moveTo(baseX, arrowY);
-      ctx.lineTo(headX, arrowY);
+      ctx.lineTo(bodyEndX, arrowY);
       ctx.stroke();
     }
 
-    // Pointe de la flèche au bout qui avance
-    const tipDir = isUp ? 1 : -1;
+    // Grosse tête de flèche bien nette
     ctx.beginPath();
     ctx.moveTo(headX, arrowY);
-    ctx.lineTo(headX - tipDir * 11, arrowY - 7);
-    ctx.lineTo(headX - tipDir * 11, arrowY + 7);
+    ctx.lineTo(headX - tipDir * headLen, arrowY - headHalfH);
+    ctx.lineTo(headX - tipDir * headLen, arrowY + headHalfH);
     ctx.closePath();
     ctx.fill();
+    // Légende en bas
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px monospace";
+    ctx.fillText(
+      isUp ? "DÉPART  ←  CORPS EN EXTENSION  →  ARRIVÉE" : "ARRIVÉE  ←  CORPS EN EXTENSION  →  DÉPART",
+      canvas.width / 2,
+      boxY + 124
+    );
   }
   ctx.restore();
 }
