@@ -45,22 +45,39 @@ body {
 }
 
 .btn-nav {
-  padding: 0.6rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 2px;
+  padding: 0.65rem 1.15rem;
+  background: linear-gradient(180deg, rgba(26, 34, 50, 0.95) 0%, rgba(16, 21, 31, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 4px;
   color: var(--text);
   text-decoration: none;
   font-weight: 700;
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  transition: border-color 0.2s, background 0.2s;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
 }
 
 .btn-nav:hover {
-  border-color: var(--accent);
-  background: var(--surface-hover);
+  border-color: rgba(56, 189, 248, 0.75);
+  background: linear-gradient(180deg, rgba(32, 43, 64, 0.98) 0%, rgba(20, 27, 40, 0.98) 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.25),
+    0 0 18px rgba(56, 189, 248, 0.22),
+    0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.btn-nav:active {
+  transform: translateY(0);
+}
+
+.btn-nav:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .collection-counter {
@@ -127,21 +144,27 @@ body {
 }
 
 .filter-select {
-  padding: 0.5rem 0.75rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 2px;
+  padding: 0.55rem 0.9rem;
+  background: linear-gradient(180deg, rgba(26, 34, 50, 0.95) 0%, rgba(16, 21, 31, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 4px;
   color: var(--text);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .filter-select:hover,
 .filter-select:focus {
-  border-color: var(--accent);
-  background: var(--surface-hover);
+  border-color: rgba(56, 189, 248, 0.75);
+  background: linear-gradient(180deg, rgba(32, 43, 64, 0.98) 0%, rgba(20, 27, 40, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.2),
+    0 0 14px rgba(56, 189, 248, 0.2);
   outline: none;
 }
 
@@ -153,28 +176,56 @@ body {
 }
 
 .sort-btn {
-  padding: 0.55rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  color: var(--muted);
+  padding: 0.55rem 1.1rem;
+  background: linear-gradient(180deg, rgba(26, 34, 50, 0.95) 0%, rgba(16, 21, 31, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 4px;
+  color: var(--text);
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.22s ease, color 0.2s ease, background 0.2s ease;
 }
 
 .sort-btn:hover {
-  border-color: var(--accent);
-  color: var(--text);
+  border-color: rgba(56, 189, 248, 0.75);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.25),
+    0 0 18px rgba(56, 189, 248, 0.22),
+    0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.sort-btn:active {
+  transform: translateY(0);
+}
+
+.sort-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .sort-btn.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0b0e14;
+  background: linear-gradient(135deg, #7dd3fc 0%, var(--accent) 45%, #0284c7 100%);
+  border-color: rgba(186, 230, 253, 0.75);
+  color: #06101c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 20px rgba(56, 189, 248, 0.38),
+    0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.sort-btn.active:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 0 26px rgba(56, 189, 248, 0.55),
+    0 10px 22px rgba(0, 0, 0, 0.5);
 }
 
 .sort-btn[data-dir="asc"]::after {
@@ -391,23 +442,27 @@ body {
   position: absolute;
   top: 1rem;
   right: 1rem;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0b0e14;
-  border: 1px solid var(--border);
-  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(26, 34, 50, 0.95) 0%, rgba(16, 21, 31, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 4px;
   color: var(--text);
   text-decoration: none;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .modal-close:hover {
-  border-color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.8);
   color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
 }
 
 .modal-layout {
