@@ -4,13 +4,7 @@ import com.caffeineoverflow.backend.tcg.model.Card;
 import com.caffeineoverflow.backend.tcg.service.TcgService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -55,5 +49,14 @@ public class TcgController {
         return tcgService.deleteCard(id)
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/fight")
+    public ResponseEntity<?> fight(
+            @RequestParam int origin,
+            @RequestParam int opponent,
+            @RequestParam("origin_hp") int originHp,
+            @RequestParam("opponent_hp") int opponentHp) {
+        return ResponseEntity.ok(tcgService.fight(origin, opponent, originHp, opponentHp));
     }
 }
