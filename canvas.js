@@ -350,8 +350,8 @@ function drawTransitionOverlay() {
   }
 
   const targetFloor = FLOORS[transition.targetFloorIdx];
-  const boxW = 540;
-  const boxH = 152;
+  const boxW = 250;
+  const boxH = 290;
   const boxX = (canvas.width - boxW) / 2;
   const boxY = (canvas.height - boxH) / 2;
 
@@ -364,92 +364,87 @@ function drawTransitionOverlay() {
 
     ctx.fillStyle = "#111622";
     ctx.fillRect(boxX, boxY, boxW, boxH);
-    ctx.strokeStyle = isPaused ? "#eab308" : (transition.dir === "up" ? "#38bdf8" : "#f59e0b");
+    const isUp = transition.dir === "up";
+    const accent = isUp ? "#38bdf8" : "#f59e0b";
+    ctx.strokeStyle = isPaused ? "#eab308" : accent;
     ctx.lineWidth = 2;
     ctx.strokeRect(boxX, boxY, boxW, boxH);
 
     // Titre en haut
     ctx.textAlign = "center";
-    const isUp = transition.dir === "up";
-    const modeLabel = isUp ? "MONTÉE D'ÉTAGE" : "DESCENTE D'ÉTAGE";
     ctx.fillStyle = isUp ? "#7dd3fc" : "#fcd34d";
     ctx.font = "bold 13px monospace";
-    ctx.fillText(modeLabel, canvas.width / 2, boxY + 22);
+    ctx.fillText(isUp ? "MONTÉE D'ÉTAGE" : "DESCENTE D'ÉTAGE", canvas.width / 2, boxY + 22);
 
-    // Cases Départ (gauche) et Arrivée (droite)
-    const cardW = 165;
-    const cardH = 52;
-    const cardY = boxY + 34;
-    const leftCardX = boxX + 22;
-    const rightCardX = boxX + boxW - cardW - 22;
+    // Logique bâtiment : l'étage supérieur est TOUJOURS en haut, l'inférieur TOUJOURS en bas
+    const cardW = 156;
+    const cardH = 48;
+    const cardX = (canvas.width - cardW) / 2;
+    const topCardY = boxY + 36;
+    const bottomCardY = boxY + boxH - cardH - 18;
 
     const fromLines = splitFloorLabel(transition.fromFloorLabel || "ÉTAGE 0 · 2006–2016");
     const toLines = splitFloorLabel(targetFloor.label);
 
-    const accent = isUp ? "#38bdf8" : "#f59e0b";
-    drawFloorBox(leftCardX, cardY, cardW, cardH, fromLines, isUp ? "#334155" : accent, !isUp);
-    drawFloorBox(rightCardX, cardY, cardW, cardH, toLines, isUp ? accent : "#334155", isUp);
+    // En montée : arrivée (étage sup) en haut, départ (étage inf) en bas
+    // En descente : départ (étage sup) en haut, arrivée (étage inf) en bas
+    const upperLines = isUp ? toLines : fromLines;
+    const lowerLines = isUp ? fromLines : toLines;
 
-    // Flèche entre les deux cases : la base reste fixe, le corps s'allonge et atteint le bout avant la fin
-    const trackStartX = leftCardX + cardW + 14;
-    const trackEndX = rightCardX - 14;
-    const trackW = Math.max(20, trackEndX - trackStartX);
-    const arrowY = cardY + cardH / 2;
+    drawFloorBox(cardX, topCardY, cardW, cardH, upperLines, isUp ? accent : "#334155", isUp);
+    drawFloorBox(cardX, bottomCardY, cardW, cardH, lowerLines, isUp ? "#334155" : accent, !isUp);
 
-    // On fait arriver la flèche au bout à 82% de la durée totale (donc bien visible avant le fade-out)
+    // Flèche verticale : monte du bas vers le haut en montée, descend du haut vers le bas en descente
+    const trackTopY = topCardY + cardH + 14;
+    const trackBottomY = bottomCardY - 14;
+    const trackH = Math.max(20, trackBottomY - trackTopY);
+    const arrowX = canvas.width / 2;
+
     const arrowEndTick = Math.max(1, Math.floor(transition.duration * 0.82));
     const arrowProgress = Math.max(0, Math.min(1, transition.tick / arrowEndTick));
 
+    // Rail vertical discret
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(trackStartX, arrowY);
-    ctx.lineTo(trackEndX, arrowY);
+    ctx.moveTo(arrowX, trackTopY);
+    ctx.lineTo(arrowX, trackBottomY);
     ctx.stroke();
 
-    const baseX = isUp ? trackStartX : trackEndX;
-    const headX = isUp
-      ? trackStartX + arrowProgress * trackW
-      : trackEndX - arrowProgress * trackW;
+    const baseY = isUp ? trackBottomY : trackTopY;
+    const headY = isUp
+      ? trackBottomY - arrowProgress * trackH
+      : trackTopY + arrowProgress * trackH;
 
-    const arrowColor = isUp ? "#38bdf8" : "#f59e0b";
-    const tipDir = isUp ? 1 : -1;
+    // tipDir = -1 vers le haut (y diminue), +1 vers le bas (y augmente)
+    const tipDir = isUp ? -1 : 1;
     const headLen = 15;
-    const headHalfH = 9;
+    const headHalfW = 9;
 
-    // On arrête le corps juste sous la pointe pour qu'il ne la traverse pas
-    const bodyEndX = Math.abs(headX - baseX) > headLen * 0.6
-      ? headX - tipDir * (headLen * 0.65)
-      : headX;
+    const bodyEndY = Math.abs(headY - baseY) > headLen * 0.6
+      ? headY - tipDir * (headLen * 0.65)
+      : headY;
 
-    ctx.strokeStyle = arrowColor;
-    ctx.fillStyle = arrowColor;
+    ctx.strokeStyle = accent;
+    ctx.fillStyle = accent;
     ctx.lineWidth = 4;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    if (Math.abs(bodyEndX - baseX) > 2) {
+    if (Math.abs(bodyEndY - baseY) > 2) {
       ctx.beginPath();
-      ctx.moveTo(baseX, arrowY);
-      ctx.lineTo(bodyEndX, arrowY);
+      ctx.moveTo(arrowX, baseY);
+      ctx.lineTo(arrowX, bodyEndY);
       ctx.stroke();
     }
 
-    // Grosse tête de flèche bien nette
+    // Grosse pointe verticale
     ctx.beginPath();
-    ctx.moveTo(headX, arrowY);
-    ctx.lineTo(headX - tipDir * headLen, arrowY - headHalfH);
-    ctx.lineTo(headX - tipDir * headLen, arrowY + headHalfH);
+    ctx.moveTo(arrowX, headY);
+    ctx.lineTo(arrowX - headHalfW, headY - tipDir * headLen);
+    ctx.lineTo(arrowX + headHalfW, headY - tipDir * headLen);
     ctx.closePath();
     ctx.fill();
-    // Légende en bas
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "11px monospace";
-    ctx.fillText(
-      isUp ? "DÉPART  ←  CORPS EN EXTENSION  →  ARRIVÉE" : "ARRIVÉE  ←  CORPS EN EXTENSION  →  DÉPART",
-      canvas.width / 2,
-      boxY + 124
-    );
   }
   ctx.restore();
 }
