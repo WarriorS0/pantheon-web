@@ -12,8 +12,22 @@ const tokenCount = document.getElementById("token-count");
 const casinoLog = document.getElementById("casino-log");
 
 if (btnStart && titleScreen) {
-  btnStart.addEventListener("click", () => {
+  btnStart.addEventListener("click", async () => {
     titleScreen.classList.add("is-hidden");
+    try {
+    const response = await fetch('/api/v1/tcg/ok', {
+      method: 'GET',
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const text = await response.text();
+    console.log('Réponse du backend :', text); // "OK"
+  } catch (error) {
+    console.error('Erreur :', error);
+  }
   });
 }
 
