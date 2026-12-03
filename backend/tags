@@ -65,9 +65,14 @@ DIRNAME	gradlew.bat	/^set DIRNAME=%~dp0$/;"	v
 JAVA_EXE	gradlew.bat	/^set JAVA_EXE=%JAVA_HOME%\/bin\/java.exe$/;"	v
 JAVA_EXE	gradlew.bat	/^set JAVA_EXE=java.exe$/;"	v
 JAVA_HOME	gradlew.bat	/^set JAVA_HOME=%JAVA_HOME:"=%$/;"	v
+TcgController	src/main/java/com/caffeineoverflow/backend/tcg/controller/TcgController.java	/^    public TcgController(TcgService tcgService) {$/;"	m	class:TcgController
+TcgController	src/main/java/com/caffeineoverflow/backend/tcg/controller/TcgController.java	/^public class TcgController {$/;"	c
+TcgService	src/main/java/com/caffeineoverflow/backend/tcg/service/TcgService.java	/^public class TcgService {$/;"	c
 afterSafetyNet	gradlew.bat	/^:afterSafetyNet$/;"	l
 com.caffeineoverflow.backend	src/main/java/com/caffeineoverflow/backend/BackendApplication.java	/^package com.caffeineoverflow.backend;$/;"	p
 com.caffeineoverflow.backend	src/test/java/com/caffeineoverflow/backend/BackendApplicationTests.java	/^package com.caffeineoverflow.backend;$/;"	p
+com.caffeineoverflow.backend.tcg.controller	src/main/java/com/caffeineoverflow/backend/tcg/controller/TcgController.java	/^package com.caffeineoverflow.backend.tcg.controller;$/;"	p
+com.caffeineoverflow.backend.tcg.service	src/main/java/com/caffeineoverflow/backend/tcg/service/TcgService.java	/^package com.caffeineoverflow.backend.tcg.service;$/;"	p
 contextLoads	src/test/java/com/caffeineoverflow/backend/BackendApplicationTests.java	/^    void contextLoads() {$/;"	m	class:BackendApplicationTests
 die	gradlew	/^die () {$/;"	f
 distributionBase	gradle/wrapper/gradle-wrapper.properties	/^distributionBase=GRADLE_USER_HOME$/;"	k
@@ -76,10 +81,12 @@ distributionUrl	gradle/wrapper/gradle-wrapper.properties	/^distributionUrl=https
 execute	gradlew.bat	/^:execute$/;"	l
 exitWithErrorLevel	gradlew.bat	/^:exitWithErrorLevel$/;"	l
 findJavaFromJavaHome	gradlew.bat	/^:findJavaFromJavaHome$/;"	l
+healthCheck	src/main/java/com/caffeineoverflow/backend/tcg/controller/TcgController.java	/^    public ResponseEntity<?> healthCheck() {$/;"	m	class:TcgController
 main	src/main/java/com/caffeineoverflow/backend/BackendApplication.java	/^    public static void main(String[] args) {$/;"	m	class:BackendApplication
 networkTimeout	gradle/wrapper/gradle-wrapper.properties	/^networkTimeout=10000$/;"	k
 retries	gradle/wrapper/gradle-wrapper.properties	/^retries=0$/;"	k
 retryBackOffMs	gradle/wrapper/gradle-wrapper.properties	/^retryBackOffMs=500$/;"	k
+tcgService	src/main/java/com/caffeineoverflow/backend/tcg/controller/TcgController.java	/^    private final TcgService tcgService;$/;"	f	class:TcgController	file:
 validateDistributionUrl	gradle/wrapper/gradle-wrapper.properties	/^validateDistributionUrl=true$/;"	k
 warn	gradlew	/^warn () {$/;"	f
 zipStoreBase	gradle/wrapper/gradle-wrapper.properties	/^zipStoreBase=GRADLE_USER_HOME$/;"	k
