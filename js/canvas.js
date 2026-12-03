@@ -3,7 +3,12 @@ const ctx = canvas.getContext("2d");
 
 const TILE = 32;
 
-// 0 = sol, 1 = mur, 2 = couloir/tapis, 3 = escalier monter (▲), 4 = escalier descendre (▼)
+// -1 = transparent / vide (laisse voir le fond)
+//  0 = sol
+//  1 = mur
+//  2 = couloir/tapis
+//  3 = escalier monter (▲)
+//  4 = escalier descendre (▼)
 const FLOORS = [
   {
     id: 0,
@@ -12,16 +17,16 @@ const FLOORS = [
     spawn: { x: 3 * TILE, y: 3 * TILE },
     tiles: [
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1],
-      [1,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,3,1],
-      [1,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
@@ -194,12 +199,13 @@ function getTileAt(px, py, floorObj = currentFloor()) {
   const col = Math.floor(px / TILE);
   const row = Math.floor(py / TILE);
   const grid = floorObj.tiles;
-  if (row < 0 || row >= grid.length || col < 0 || col >= grid[0].length) return 1;
+  if (row < 0 || row >= grid.length || col < 0 || col >= grid[0].length) return -1;
   return grid[row][col];
 }
 
 function isSolid(px, py, floorObj = currentFloor()) {
-  return getTileAt(px, py, floorObj) === 1;
+  const t = getTileAt(px, py, floorObj);
+  return t === 1 || t === -1;
 }
 
 function collides(nx, ny, floorObj = currentFloor()) {
@@ -294,19 +300,22 @@ function renderCanvas() {
   for (let r = 0; r < fl.tiles.length; r++) {
     for (let c = 0; c < fl.tiles[r].length; c++) {
       const cell = fl.tiles[r][c];
+      if (cell === -1) continue;
+
       const tx = c * TILE;
       const ty = r * TILE;
 
       if (cell === 1) {
-        const hasFloorBelow = r + 1 < fl.tiles.length && fl.tiles[r + 1][c] !== 1;
+        const hasFloorBelow =
+          r + 1 < fl.tiles.length &&
+          fl.tiles[r + 1][c] !== 1 &&
+          fl.tiles[r + 1][c] !== -1;
         ctx.fillStyle = "#242e40";
         ctx.fillRect(tx, ty, TILE, TILE);
 
-        // Bordure supérieure subtile pour le relief
         ctx.fillStyle = "#334158";
         ctx.fillRect(tx, ty, TILE, 2);
 
-        // Plinthe / ombre uniquement face au sol (pas de trait sur les murs empilés)
         if (hasFloorBelow) {
           ctx.fillStyle = "#141a24";
           ctx.fillRect(tx, ty + TILE - 5, TILE, 5);
