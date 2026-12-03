@@ -1,3 +1,18 @@
+`./api/v1/create-session`
+
+`Generate and returns session id`
+```
+{ id:<id:int> }
+```
+
+`./api/v1/get-session?id=<id>`
+
+ `Parameter: id:int (mandatory)`
+
+```
+HTTP Code = 204 if session exists else 404
+```
+
 `./api/v1/ok`
 
 ```

@@ -25,7 +25,7 @@ public class SessionController {
     @GetMapping("/get-session")
     public ResponseEntity<Void> getSession(@RequestParam(name = "id") int id) {
         if (sessionService.sessionExists(id)) {
-            return ResponseEntity.status(HttpStatus.CREATED).build();
+            return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
     }
