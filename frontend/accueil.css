@@ -28,15 +28,30 @@ body {
   flex-direction: column;
 }
 
-/* BARRE SUPÉRIEURE */
+/* ENTÊTE */
+.site-header {
+  position: relative;
+  z-index: 10;
+}
+
+.event-banner {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 1rem;
+  text-align: center;
+  font-family: monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   padding: 1.25rem 2rem;
   gap: 1rem;
-  position: relative;
-  z-index: 10;
 }
 
 .nav-left {
@@ -72,25 +87,6 @@ body {
 .nav-sub {
   font-size: 0.72rem;
   color: var(--muted);
-}
-
-/* FRISE CHRONOLOGIQUE */
-.timeline {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 1.2rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.timeline .active {
-  color: var(--accent);
-  font-weight: 700;
 }
 
 /* MENU DÉROULANT INFORMATIONS */
@@ -274,59 +270,4 @@ kbd {
   width: 1px;
   height: 32px;
   background: var(--border);
-}
-
-/* ZONE 3D EN BAS */
-#musee-3d-container {
-  margin: 1.5rem 2rem 2rem;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.viewport-header {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--border);
-  font-family: monospace;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.viewport-header .status {
-  color: var(--accent);
-}
-
-.viewport-stage {
-  position: relative;
-  height: 220px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  perspective: 500px;
-}
-
-.grid-3d {
-  position: absolute;
-  inset: -50%;
-  background-image:
-    linear-gradient(rgba(56, 189, 248, 0.15) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.15) 1px, transparent 1px);
-  background-size: 35px 35px;
-  transform: rotateX(65deg);
-}
-
-.placeholder-text {
-  position: relative;
-  z-index: 1;
-  font-family: monospace;
-  font-size: 0.85rem;
-  color: var(--muted);
-  background: rgba(11, 14, 20, 0.85);
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 2px;
 }
