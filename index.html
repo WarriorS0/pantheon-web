@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Musée 2006–2046 — Nuit de l'Info</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>Musée 2006–2046</strong>
+      <span id="era-badge" class="badge badge--future">2026–2046</span>
+      <span class="badge">Jetons : <strong id="token-count">5</strong></span>
+    </div>
+
+    <div class="controls">
+      <button id="btn-random" type="button">Mode Aléatoire</button>
+      <button id="btn-mute" type="button" aria-pressed="false">Son : ON</button>
+      <a href="404.html"><button type="button">Test 404</button></a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-box" aria-label="Plan interactif du musée">
+      <canvas id="museum-canvas" width="760" height="440"></canvas>
+      <p class="hint">
+        Déplacement : Flèches / ZQSD ou boutons ci-dessous. Approche-toi des bornes pour ancrer les souvenirs du futur.
+      </p>
+      <div class="controls" style="margin-top: 10px;">
+        <button type="button" data-dir="up">↑</button>
+        <button type="button" data-dir="left">←</button>
+        <button type="button" data-dir="down">↓</button>
+        <button type="button" data-dir="right">→</button>
+        <button id="btn-sim-fade" type="button">Tester érosion (-20%)</button>
+        <button id="btn-anchor" class="btn--accent" type="button">Ancrer souvenir (+25%)</button>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <article class="card" style="--clarity: 0.55;" id="exhibit-card">
+        <h2 id="exhibit-title">Réseaux énergétiques coopératifs (2036)</h2>
+        <div class="memory-content" id="exhibit-body">
+          <p id="exhibit-summary">
+            Des quartiers partagent l'excédent solaire et stockent l'énergie via des batteries de seconde vie.
+          </p>
+        </div>
+        <div class="clarity-bar" aria-label="Niveau de clarté du souvenir">
+          <div class="clarity-bar__fill"></div>
+        </div>
+        <p class="hint" id="clarity-label">Clarté du souvenir : 55%</p>
+      </article>
+
+      <article class="card">
+        <h3>Table de Mémoire (Casino &amp; IA)</h3>
+        <p class="hint">Mise des jetons pour stabiliser un fragment de 2046.</p>
+        <div class="casino-actions">
+          <button id="btn-bet-safe" type="button">Prudent (1 jeton · 75%)</button>
+          <button id="btn-bet-risk" class="btn--accent" type="button">Quitte/Double (2 jetons · 45%)</button>
+        </div>
+        <p id="casino-log" class="casino-log">En attente d'un tirage...</p>
+      </article>
+    </aside>
+  </main>
+
+  <script>
+    let clarity = 0.55;
+    let tokens = 5;
+    let muted = false;
+
+    const card = document.getElementById("exhibit-card");
+    const clarityLabel = document.getElementById("clarity-label");
+    const tokenCount = document.getElementById("token-count");
+    const casinoLog = document.getElementById("casino-log");
+
+    function renderClarity() {
+      card.style.setProperty("--clarity", clarity.toFixed(2));
+      clarityLabel.textContent = `Clarté du souvenir : ${Math.round(clarity * 100)}%`;
+    }
+
+    document.getElementById("btn-sim-fade").addEventListener("click", () => {
+      clarity = Math.max(0.15, clarity - 0.2);
+      renderClarity();
+    });
+
+    document.getElementById("btn-anchor").addEventListener("click", () => {
+      clarity = Math.min(1, clarity + 0.25);
+      renderClarity();
+    });
+
+    document.getElementById("btn-mute").addEventListener("click", (e) => {
+      muted = !muted;
+      e.currentTarget.textContent = muted ? "Son : OFF" : "Son : ON";
+      e.currentTarget.setAttribute("aria-pressed", String(muted));
+    });
+
+    function drawTest(highRisk) {
+      const cost = highRisk ? 2 : 1;
+      if (tokens < cost) {
+        casinoLog.textContent = "Plus assez de jetons.";
+        return;
+      }
+      tokens -= cost;
+      const win = Math.random() < (highRisk ? 0.45 : 0.75);
+      if (win) {
+        tokens += highRisk ? 4 : 2;
+        clarity = Math.min(1, clarity + (highRisk ? 0.35 : 0.2));
+        renderClarity();
+        casinoLog.textContent = "Tirage gagné : souvenir consolidé et jetons récupérés.";
+      } else {
+        casinoLog.textContent = "Tirage raté : le conservateur IA signale un trou de mémoire.";
+      }
+      tokenCount.textContent = String(tokens);
+    }
+
+    document.getElementById("btn-bet-safe").addEventListener("click", () => drawTest(false));
+    document.getElementById("btn-bet-risk").addEventListener("click", () => drawTest(true));
+  </script>
+
+  <script>
+    const canvas = document.getElementById("museum-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const player = { x: 90, y: 210, size: 24, speed: 6 };
+    const pressed = {};
+
+    function moveStep(dx, dy) {
+      player.x = Math.max(20, Math.min(canvas.width - player.size - 20, player.x + dx));
+      player.y = Math.max(20, Math.min(canvas.height - player.size - 20, player.y + dy));
+      renderCanvas();
+    }
+
+    function renderCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+
+      const booths = [
+        { x: 260, y: 205, label: "2015", color: "#10b981" },
+        { x: 520, y: 205, label: "2042", color: "#6366f1" }
+      ];
+      booths.forEach((b) => {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, 34, 34);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "13px sans-serif";
+        ctx.fillText(b.label, b.x + 2, b.y - 8);
+      });
+
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(player.x, player.y, player.size, player.size);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", "z", "q", "s", "d", "w", "a"].includes(k)) {
+        e.preventDefault();
+        pressed[k] = true;
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      pressed[e.key.toLowerCase()] = false;
+    });
+
+    document.querySelectorAll("[data-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = btn.dataset.dir;
+        if (dir === "up") moveStep(0, -18);
+        if (dir === "down") moveStep(0, 18);
+        if (dir === "left") moveStep(-18, 0);
+        if (dir === "right") moveStep(18, 0);
+      });
+    });
+
+    setInterval(() => {
+      let dx = 0;
+      let dy = 0;
+      if (pressed["arrowleft"] || pressed["q"] || pressed["a"]) dx -= player.speed;
+      if (pressed["arrowright"] || pressed["d"]) dx += player.speed;
+      if (pressed["arrowup"] || pressed["z"] || pressed["w"]) dy -= player.speed;
+      if (pressed["arrowdown"] || pressed["s"]) dy += player.speed;
+      if (dx !== 0 || dy !== 0) moveStep(dx, dy);
+    }, 16);
+
+    renderCanvas();
+  </script>
+</body>
+</html>
