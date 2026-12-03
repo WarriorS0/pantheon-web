@@ -209,3 +209,92 @@ body.high-contrast button {
     grid-template-columns: 1fr;
   }
 }
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #0b0e14;
+}
+
+.retro-title,
+.title-box h1,
+.btn-retro {
+  font-family: "Press Start 2P", monospace;
+}
+
+.retro-title {
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+/* Écran d'accueil plein écran */
+.title-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at center, rgba(30, 41, 59, 0.92), rgba(9, 12, 18, 0.98)),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 4px);
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.title-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.title-box {
+  max-width: 680px;
+  text-align: center;
+  padding: 36px 28px;
+  background: #131822;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 4px #0f1218, 0 0 32px rgba(234, 179, 8, 0.25);
+  border-radius: 4px;
+}
+
+.retro-tag {
+  font-family: monospace;
+  letter-spacing: 2px;
+  font-size: 0.85rem;
+  color: #6ee7b7;
+  margin: 0 0 14px;
+}
+
+.title-box h1 {
+  font-size: clamp(1.1rem, 2.4vw, 1.55rem);
+  line-height: 1.5;
+  margin: 0 0 18px;
+  color: #ffffff;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin: 0 auto 28px;
+  max-width: 520px;
+}
+
+.btn-retro {
+  font-size: 0.85rem;
+  padding: 14px 22px;
+  background: var(--accent);
+  color: #0f1218;
+  border: 2px solid #fef08a;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #a16207;
+}
+
+.btn-retro:hover {
+  background: #facc15;
+  transform: translateY(-1px);
+}
+
+.btn-retro:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #a16207;
+}
