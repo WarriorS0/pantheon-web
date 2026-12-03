@@ -28,54 +28,15 @@
       <span id="room-badge" class="badge badge--past">HALL D'ENTRÉE</span>
       <span class="badge">JETONS : <strong id="token-count">5</strong></span>
     </div>
-
-    <div class="controls">
-      <button id="btn-random" type="button">Téléportation Aléatoire</button>
-      <button id="btn-mute" type="button" aria-pressed="false">Son : ON</button>
-      <a href="404.html"><button type="button">404</button></a>
-    </div>
   </header>
 
-  <main class="workspace">
-    <section class="stage-box" aria-label="Exploration du musée">
-      <canvas id="museum-canvas" width="768" height="448"></canvas>
-      <p class="hint">
-        ZQSD / Flèches : marcher · Approche-toi d'une borne pour lire l'archive ou jouer au Casino.
-      </p>
-      <div class="controls" style="margin-top: 10px;">
-        <button type="button" data-dir="up">↑</button>
-        <button type="button" data-dir="left">←</button>
-        <button type="button" data-dir="down">↓</button>
-        <button type="button" data-dir="right">→</button>
-        <button id="btn-anchor" class="btn--accent" type="button">Ancrer ce souvenir (+25%)</button>
-      </div>
+  <main class="workspace workspace--full">
+    <section class="stage-box stage-box--full" aria-label="Exploration du musée">
+      <canvas id="museum-canvas" width="1152" height="672"></canvas>
+      <!-- <p class="hint">
+        ZQSD / Flèches : marcher · Approche-toi d'une borne pour lire l'archive.
+      </p> -->
     </section>
-
-    <aside class="sidebar">
-      <article class="card" style="--clarity: 1;" id="exhibit-card">
-        <span id="era-tag" class="badge badge--past">2006–2026</span>
-        <h2 id="exhibit-title" style="margin-top: 8px;">Bienvenue au Musée</h2>
-        <div class="memory-content" id="exhibit-body">
-          <p id="exhibit-summary">
-            Avance dans les couloirs pour inspecter les bornes vertes (2006–2026), bleues (2026–2046) et la table dorée du Casino IA.
-          </p>
-        </div>
-        <div class="clarity-bar" aria-label="Niveau de clarté du souvenir">
-          <div class="clarity-bar__fill"></div>
-        </div>
-        <p class="hint" id="clarity-label">Clarté du souvenir : 100%</p>
-      </article>
-
-      <article class="card" id="casino-panel">
-        <h3>Table de Mémoire (Casino &amp; IA)</h3>
-        <p class="hint">Mise des jetons pour stabiliser les archives de 2046.</p>
-        <div class="casino-actions">
-          <button id="btn-bet-safe" type="button">Prudent (1 jeton · 75%)</button>
-          <button id="btn-bet-risk" class="btn--accent" type="button">Quitte/Double (2 jetons · 45%)</button>
-        </div>
-        <p id="casino-log" class="casino-log">Approche-toi de la borne dorée ou mise ici.</p>
-      </article>
-    </aside>
   </main>
 
   <script src="js/ui.js"></script>
