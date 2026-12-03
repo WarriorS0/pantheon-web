@@ -6,11 +6,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/tcg")
 public class TcgController {
+
+    public record FilterOption<T>(String name, T value) {
+    }
+
+    public record FiltersResponse(
+            List<FilterOption<Integer>> rarity,
+            List<FilterOption<Boolean>> exclusive
+    ) {
+    }
 
     private final TcgService tcgService;
 
@@ -60,5 +70,23 @@ public class TcgController {
             @RequestParam("origin_hp") int originHp,
             @RequestParam("opponent_hp") int opponentHp) {
         return ResponseEntity.ok(tcgService.fight(origin, opponent, originHp, opponentHp));
+    }
+
+    @GetMapping("/filters")
+    public FiltersResponse getFilters() {
+        List<FilterOption<Integer>> rarities = List.of(
+                new FilterOption<>("Common", 1),
+                new FilterOption<>("Uncommon", 2),
+                new FilterOption<>("Rare", 3),
+                new FilterOption<>("Epic", 4),
+                new FilterOption<>("Legendary", 5)
+        );
+
+        List<FilterOption<Boolean>> exclusives = List.of(
+                new FilterOption<>("Non-exclusive", false),
+                new FilterOption<>("Exclusive", true)
+        );
+
+        return new FiltersResponse(rarities, exclusives);
     }
 }

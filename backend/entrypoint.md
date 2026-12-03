@@ -20,6 +20,23 @@ HTTP Code = 204 if session exists else 404
 }
 ```
 
+`./api/v1/tcg/filters`
+```
+{
+  "rarity": [
+    { "name": "Common", "value": 1 },
+    { "name": "Uncommon", "value": 2 },
+    { "name": "Rare", "value": 3 },
+    { "name": "Epic", "value": 4 },
+    { "name": "Legendary", "value": 5 }
+  ],
+  "exclusive": [
+    { "name": "Non-exclusive", "value": false },
+    { "name": "Exclusive", "value": true }
+  ]
+}
+```
+
 `./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}`
 
 ```
