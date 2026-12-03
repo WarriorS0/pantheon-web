@@ -1,4 +1,4 @@
 ### pantheon-web
-#### branche develop
+#### branche main
 Projet de la Nuit de l'Info 2026
 
