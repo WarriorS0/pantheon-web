@@ -24,7 +24,7 @@
 }
 ```
 
-`./api/v1/tcg/card/id`
+`./api/v1/tcg/card/{id}`
 
 ```
 {
@@ -38,7 +38,7 @@
 }
 ```
 
-`./api/v1/tcg/fight?origin=<id>;opponent=<id>`
+`./api/v1/tcg/fight?origin={id}&opponent={id}&origin_hp={value}&opponent_hp={value}`
 
 ```
 {
