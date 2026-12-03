@@ -131,20 +131,6 @@ let currentFloorIdx = 0;
 let stairCooldown = 0;
 let activeBooth = null;
 
-const transition = {
-  active: false,
-  tick: 0,
-  fadeInEnd: 8,
-  holdEnd: 84,
-  duration: 100,
-  dir: "up",
-  fromFloorLabel: "",
-  targetFloorIdx: 0,
-  targetCoords: null,
-  ejectVel: { x: 0, y: 0 },
-  appliedSwap: false
-};
-
 const player = {
   x: FLOORS[0].spawn.x,
   y: FLOORS[0].spawn.y,
@@ -227,7 +213,6 @@ function findEjectedSpawn(targetFloor, tileCode) {
   const baseX = stairCol * TILE + (TILE - player.size) / 2;
   const baseY = stairRow * TILE + (TILE - player.size) / 2;
 
-  // Candidats d'éjection hors de la tuile escalier (droite, bas, gauche, haut)
   const candidates = [
     { dx: TILE * 1.25, dy: 0, vx: 2.2, vy: 0 },
     { dx: 0, dy: TILE * 1.25, vx: 0, vy: 2.2 },
@@ -247,25 +232,6 @@ function findEjectedSpawn(targetFloor, tileCode) {
   return { x: baseX, y: baseY, vx: 0, vy: 0 };
 }
 
-function startFloorTransition(dir, nextIdx, arrivalTileCode) {
-  if (transition.active) return;
-  const targetFloor = FLOORS[nextIdx];
-  const dest = findEjectedSpawn(targetFloor, arrivalTileCode);
-
-  transition.active = true;
-  transition.tick = 0;
-  transition.dir = dir;
-  transition.fromFloorLabel = currentFloor().label;
-  transition.targetFloorIdx = nextIdx;
-  transition.targetCoords = dest;
-  transition.ejectVel = { x: dest.vx, y: dest.vy };
-  transition.appliedSwap = false;
-
-  player.vx = 0;
-  player.vy = 0;
-  activeBooth = null;
-}
-
 function checkStairs() {
   if (transition.active || stairCooldown > 0) {
     if (stairCooldown > 0) stairCooldown -= 1;
@@ -281,172 +247,6 @@ function checkStairs() {
   } else if (tile === 4 && currentFloorIdx > 0) {
     startFloorTransition("down", currentFloorIdx - 1, 3);
   }
-}
-
-function updateTransition() {
-  if (!transition.active) return;
-  transition.tick += 1;
-
-  // On bascule d'étage et on éjecte dès le début de la phase de pause
-  if (!transition.appliedSwap && transition.tick >= transition.fadeInEnd) {
-    transition.appliedSwap = true;
-    currentFloorIdx = transition.targetFloorIdx;
-    player.x = transition.targetCoords.x;
-    player.y = transition.targetCoords.y;
-    player.vx = transition.ejectVel.x;
-    player.vy = transition.ejectVel.y;
-    stairCooldown = 50;
-    syncFloorBadge();
-  }
-
-  if (transition.tick >= transition.duration) {
-    transition.active = false;
-  }
-}
-
-function splitFloorLabel(label) {
-  if (!label) return ["ÉTAGE", ""];
-  const parts = label.split("·").map((s) => s.trim());
-  if (parts.length >= 2) {
-    return [parts[0], parts.slice(1).join(" · ").replace(/–/g, " - ")];
-  }
-  return [label, ""];
-}
-
-function drawFloorBox(x, y, w, h, lines, borderColor, isActive) {
-  ctx.save();
-  ctx.fillStyle = isActive ? "#172033" : "#0e131d";
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = borderColor;
-  ctx.lineWidth = isActive ? 2.5 : 1.5;
-  ctx.strokeRect(x, y, w, h);
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 12px monospace";
-  ctx.fillText(lines[0] || "", x + w / 2, y + 22);
-
-  if (lines[1]) {
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "11px monospace";
-    ctx.fillText(lines[1], x + w / 2, y + 40);
-  }
-  ctx.restore();
-}
-
-function drawTransitionOverlay() {
-  if (!transition.active) return;
-
-  const isPaused = transition.tick >= transition.fadeInEnd && transition.tick <= transition.holdEnd;
-
-  let intensity;
-  if (transition.tick < transition.fadeInEnd) {
-    intensity = transition.tick / transition.fadeInEnd;
-  } else if (isPaused) {
-    intensity = 1;
-  } else {
-    const outSpan = transition.duration - transition.holdEnd;
-    intensity = Math.max(0, 1 - (transition.tick - transition.holdEnd) / outSpan);
-  }
-
-  const targetFloor = FLOORS[transition.targetFloorIdx];
-  const boxW = 250;
-  const boxH = 290;
-  const boxX = (canvas.width - boxW) / 2;
-  const boxY = (canvas.height - boxH) / 2;
-
-  ctx.save();
-  ctx.fillStyle = `rgba(6, 9, 15, ${intensity * 0.95})`;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  if (intensity > 0.2) {
-    ctx.globalAlpha = intensity;
-
-    ctx.fillStyle = "#111622";
-    ctx.fillRect(boxX, boxY, boxW, boxH);
-    const isUp = transition.dir === "up";
-    const accent = isUp ? "#38bdf8" : "#f59e0b";
-    ctx.strokeStyle = isPaused ? "#eab308" : accent;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-    // Titre en haut
-    ctx.textAlign = "center";
-    ctx.fillStyle = isUp ? "#7dd3fc" : "#fcd34d";
-    ctx.font = "bold 13px monospace";
-    ctx.fillText(isUp ? "MONTÉE D'ÉTAGE" : "DESCENTE D'ÉTAGE", canvas.width / 2, boxY + 22);
-
-    // Logique bâtiment : l'étage supérieur est TOUJOURS en haut, l'inférieur TOUJOURS en bas
-    const cardW = 156;
-    const cardH = 48;
-    const cardX = (canvas.width - cardW) / 2;
-    const topCardY = boxY + 36;
-    const bottomCardY = boxY + boxH - cardH - 18;
-
-    const fromLines = splitFloorLabel(transition.fromFloorLabel || "ÉTAGE 0 · 2006–2016");
-    const toLines = splitFloorLabel(targetFloor.label);
-
-    // En montée : arrivée (étage sup) en haut, départ (étage inf) en bas
-    // En descente : départ (étage sup) en haut, arrivée (étage inf) en bas
-    const upperLines = isUp ? toLines : fromLines;
-    const lowerLines = isUp ? fromLines : toLines;
-
-    drawFloorBox(cardX, topCardY, cardW, cardH, upperLines, isUp ? accent : "#334155", isUp);
-    drawFloorBox(cardX, bottomCardY, cardW, cardH, lowerLines, isUp ? "#334155" : accent, !isUp);
-
-    // Flèche verticale : monte du bas vers le haut en montée, descend du haut vers le bas en descente
-    const trackTopY = topCardY + cardH + 14;
-    const trackBottomY = bottomCardY - 14;
-    const trackH = Math.max(20, trackBottomY - trackTopY);
-    const arrowX = canvas.width / 2;
-
-    const arrowEndTick = Math.max(1, Math.floor(transition.duration * 0.82));
-    const arrowProgress = Math.max(0, Math.min(1, transition.tick / arrowEndTick));
-
-    // Rail vertical discret
-    ctx.strokeStyle = "#1e293b";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(arrowX, trackTopY);
-    ctx.lineTo(arrowX, trackBottomY);
-    ctx.stroke();
-
-    const baseY = isUp ? trackBottomY : trackTopY;
-    const headY = isUp
-      ? trackBottomY - arrowProgress * trackH
-      : trackTopY + arrowProgress * trackH;
-
-    // tipDir = -1 vers le haut (y diminue), +1 vers le bas (y augmente)
-    const tipDir = isUp ? -1 : 1;
-    const headLen = 15;
-    const headHalfW = 9;
-
-    const bodyEndY = Math.abs(headY - baseY) > headLen * 0.6
-      ? headY - tipDir * (headLen * 0.65)
-      : headY;
-
-    ctx.strokeStyle = accent;
-    ctx.fillStyle = accent;
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    if (Math.abs(bodyEndY - baseY) > 2) {
-      ctx.beginPath();
-      ctx.moveTo(arrowX, baseY);
-      ctx.lineTo(arrowX, bodyEndY);
-      ctx.stroke();
-    }
-
-    // Grosse pointe verticale
-    ctx.beginPath();
-    ctx.moveTo(arrowX, headY);
-    ctx.lineTo(arrowX - headHalfW, headY - tipDir * headLen);
-    ctx.lineTo(arrowX + headHalfW, headY - tipDir * headLen);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
 }
 
 function drawPlayer() {
@@ -516,7 +316,7 @@ function renderCanvas() {
   });
 
   drawPlayer();
-  drawTransitionOverlay();
+  drawTransitionOverlay(ctx, canvas);
 }
 
 window.addEventListener("keydown", (e) => {
