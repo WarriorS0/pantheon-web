@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Souvenir introuvable (2006–2046)</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .error-wrap {
+      max-width: 640px;
+      margin: 64px auto;
+      padding: 24px;
+      text-align: center;
+    }
+    .error-code {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0;
+    }
+    .roulette-result {
+      margin: 16px 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage-box error-wrap">
+    <p class="error-code">404</p>
+    <h1>Souvenir hors de la timeline 2006–2046</h1>
+    <p class="hint">
+      L'archive demandée s'est volatilisée au retour de 2046 ou n'a jamais existé.
+    </p>
+    <div id="spin-box" class="roulette-result">
+      Tire une case de la roulette temporelle pour retrouver ton chemin.
+    </div>
+    <div class="controls" style="justify-content: center;">
+      <button id="spin-btn" class="btn--accent" type="button">Lancer la roulette 404</button>
+      <a href="index.html"><button type="button">Retour au musée</button></a>
+    </div>
+  </main>
+
+  <script>
+    const outcomes = [
+      "Rouge 2012 : T'as atterri dans une salle vide. Re-tente ta chance.",
+      "Noir 2038 : Souvenir partiellement reconstitué — cap sur le musée !",
+      "Jackpot 2046 : La croupière IA t'ouvre un raccourci vers l'exposition."
+    ];
+    document.getElementById("spin-btn").addEventListener("click", () => {
+      const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+      document.getElementById("spin-box").textContent = pick;
+    });
+  </script>
+</body>
+</html>

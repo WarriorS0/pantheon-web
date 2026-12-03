@@ -1,0 +1,211 @@
+:root {
+  --bg: #0f1218;
+  --surface: #171c26;
+  --surface-2: #1f2633;
+  --border: #2e384b;
+  --text: #f3f5f8;
+  --muted: #9aa5b8;
+  --accent: #eab308;
+  --era-past: #10b981;
+  --era-future: #6366f1;
+  --clarity: 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.badge--past {
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+
+.badge--future {
+  border-color: rgba(99, 102, 241, 0.5);
+  color: #a5b4fc;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover {
+  background: #293244;
+  border-color: #4b5a78;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn--accent {
+  border-color: rgba(234, 179, 8, 0.6);
+  color: #fde047;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: 16px;
+  padding: 16px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.stage-box,
+.sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #12161f;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.card h2,
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+/* Mécanique visuelle : souvenir du futur qui s'efface */
+.memory-content {
+  --fade: calc(1 - var(--clarity));
+  filter: blur(calc(var(--fade) * 3.5px));
+  opacity: calc(0.45 + var(--clarity) * 0.55);
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.clarity-bar {
+  height: 7px;
+  background: #0d1016;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.clarity-bar__fill {
+  height: 100%;
+  width: calc(var(--clarity) * 100%);
+  background: linear-gradient(90deg, var(--era-future), var(--era-past));
+  transition: width 0.25s ease;
+}
+
+.casino-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.casino-log {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Mode accessibilité / lisibilité max : coupe l'érosion et force le contraste */
+body.high-contrast,
+body.high-contrast .topbar,
+body.high-contrast .stage-box,
+body.high-contrast .sidebar,
+body.high-contrast .card,
+body.high-contrast canvas {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+body.high-contrast .memory-content {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+body.high-contrast button {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
