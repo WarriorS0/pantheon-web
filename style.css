@@ -298,3 +298,40 @@ canvas {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #a16207;
 }
+
+.workspace--full {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 24px;
+}
+
+.stage-box--full {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stage-box--full #museum-canvas {
+  width: 100%;
+  max-width: 1280px;
+  height: auto;
+  aspect-ratio: 1152 / 672;
+}
+
+.stage-box,
+.stage-box--full {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.stage-box--full #museum-canvas {
+  border-radius: 6px;
+  display: block;
+}

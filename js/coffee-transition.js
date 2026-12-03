@@ -84,24 +84,32 @@ function drawCoffeeMachineCanvas(c, x, y, w, h, progress, tick) {
   const cap = coffee.cap;
   const p = Math.max(0, Math.min(1, progress));
 
+  // Base de référence : 176 x 290
+  const scale = Math.min(w / 176, h / 290);
+  const baseW = 176;
+  const baseH = 290;
+  const offsetX = x + (w - baseW * scale) / 2;
+  const offsetY = y + (h - baseH * scale) / 2;
+
   c.save();
-  c.translate(x, y);
+  c.translate(offsetX, offsetY);
+  c.scale(scale, scale);
 
   c.fillStyle = "#111622";
   c.strokeStyle = "#334155";
   c.lineWidth = 2;
-  roundRectPath(c, 0, 0, w, h, 8);
+  roundRectPath(c, 0, 0, baseW, baseH, 10);
   c.fill();
   c.stroke();
 
-  const cx = w / 2;
+  const cx = baseW / 2;
 
   c.fillStyle = bodyColor;
-  roundRectPath(c, 22, 18, w - 44, 196, 14);
+  roundRectPath(c, 22, 18, baseW - 44, 196, 14);
   c.fill();
 
   c.fillStyle = "rgba(0, 0, 0, 0.28)";
-  roundRectPath(c, 34, 32, w - 68, 42, 7);
+  roundRectPath(c, 34, 32, baseW - 68, 42, 7);
   c.fill();
 
   c.textAlign = "center";
@@ -146,7 +154,7 @@ function drawCoffeeMachineCanvas(c, x, y, w, h, progress, tick) {
   }
 
   c.fillStyle = bodyColor;
-  roundRectPath(c, 12, 214, w - 24, 10, 5);
+  roundRectPath(c, 12, 214, baseW - 24, 10, 5);
   c.fill();
 
   const gw = 50;
