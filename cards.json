@@ -1,0 +1,254 @@
+[
+  {
+    "id": 1,
+    "name": "Assistants vocaux et langage naturel (Siri et IBM Watson, 2011)",
+    "attack": 65,
+    "hit_points": 80,
+    "rarity": 3,
+    "image_url": "",
+    "description": "En 2011, la victoire d'IBM Watson au jeu télévisé Jeopardy! et l'intégration de Siri sur smartphone démontrent la maturité du traitement automatique du langage naturel. Ces systèmes inaugurent l'interaction vocale grand public et la compréhension sémantique par ordinateur."
+  },
+  {
+    "id": 2,
+    "name": "Deep Learning (AlexNet, 2012) et apprentissage par renforcement (AlphaGo, 2016)",
+    "attack": 85,
+    "hit_points": 90,
+    "rarity": 4,
+    "image_url": "",
+    "description": "En 2012, le réseau convolutif AlexNet révolutionne la vision par ordinateur grâce au calcul sur processeurs graphiques. Quatre ans plus tard, AlphaGo associe réseaux profonds et apprentissage par renforcement pour vaincre le champion du monde de go Lee Sedol."
+  },
+  {
+    "id": 3,
+    "name": "Architecture Transformer (2017) et IA générative (LLM, modèles de diffusion, 2022)",
+    "attack": 95,
+    "hit_points": 100,
+    "rarity": 5,
+    "image_url": "",
+    "description": "Introduite en 2017, l'architecture Transformer fondée sur le mécanisme d'attention permet d'entraîner des modèles à très grande échelle. En 2022, les grands modèles de langage et les modèles de diffusion démocratisent la génération automatique de textes et d'images."
+  },
+  {
+    "id": 4,
+    "name": "IA à raisonnement et agents autonomes (2025)",
+    "attack": 95,
+    "hit_points": 95,
+    "rarity": 5,
+    "image_url": "",
+    "description": "En 2025, les modèles d'intelligence artificielle intègrent des chaînes de raisonnement délibératif et la capacité d'exécuter des séquences d'actions complexes. Ces agents autonomes planifient, utilisent des outils numériques et vérifient leurs propres résultats."
+  },
+  {
+    "id": 5,
+    "name": "Suprématie quantique (processeur Google Sycamore, 2019)",
+    "attack": 90,
+    "hit_points": 75,
+    "rarity": 5,
+    "image_url": "",
+    "description": "En 2019, le processeur quantique supraconducteur Sycamore de 53 qubits réalise en 200 secondes un calcul d'échantillonnage aléatoire hors de portée pratique des supercalculateurs classiques de l'époque, franchissant un jalon expérimental majeur de l'informatique quantique."
+  },
+  {
+    "id": 6,
+    "name": "Cellules souches pluripotentes induites iPS (2006) et organoïdes cérébraux (2013)",
+    "attack": 75,
+    "hit_points": 95,
+    "rarity": 4,
+    "image_url": "",
+    "description": "En 2006, Shinya Yamanaka démontre qu'une cellule adulte peut être reprogrammée en cellule souche pluripotente induite. Cette découverte permet, dès 2013, de cultiver en trois dimensions des organoïdes cérébraux reproduisant les premiers stades du développement humain."
+  },
+  {
+    "id": 7,
+    "name": "Première cellule bactérienne synthétique (2010)",
+    "attack": 70,
+    "hit_points": 85,
+    "rarity": 4,
+    "image_url": "",
+    "description": "En 2010, l'équipe de Craig Venter synthétise chimiquement l'intégralité du génome d'une bactérie Mycoplasma et l'implante dans une cellule receveuse. Capable de se répliquer selon ce code artificiel, cet organisme inaugure l'ère de la biologie de synthèse."
+  },
+  {
+    "id": 8,
+    "name": "Ciseaux génétiques CRISPR-Cas9 (2012)",
+    "attack": 90,
+    "hit_points": 90,
+    "rarity": 5,
+    "image_url": "",
+    "description": "En 2012, Emmanuelle Charpentier et Jennifer Doudna adaptent le système immunitaire bactérien CRISPR-Cas9 en un outil programmable de précision. Cette technologie permet de couper et modifier l'ADN de n'importe quel organisme vivant avec une simplicité inédite."
+  },
+  {
+    "id": 9,
+    "name": "Vaccins à ARN messager encapsulé (2020)",
+    "attack": 80,
+    "hit_points": 100,
+    "rarity": 5,
+    "image_url": "",
+    "description": "Déployés à l'échelle mondiale en 2020, les vaccins à ARN messager protégés par des nanoparticules lipidiques instruisent temporairement les cellules humaines à produire un antigène viral. Ce procédé ouvre une plateforme vaccinale rapide et adaptable."
+  },
+  {
+    "id": 10,
+    "name": "Prédiction de la structure des protéines (AlphaFold 2, 2020)",
+    "attack": 85,
+    "hit_points": 95,
+    "rarity": 5,
+    "image_url": "",
+    "description": "En 2020, le système AlphaFold 2 résout un défi biologique vieux de cinquante ans en prédisant avec une précision atomique le repliement tridimensionnel des protéines à partir de leur séquence d'acides aminés, accélérant la recherche biomédicale."
+  },
+  {
+    "id": 11,
+    "name": "Implants cérébraux sans fil chez l'humain (Neuralink, 2024)",
+    "attack": 80,
+    "hit_points": 85,
+    "rarity": 4,
+    "image_url": "",
+    "description": "En 2024, l'implantation chez l'humain d'une interface cerveau-ordinateur miniaturisée et sans fil dotée de milliers d'électrodes flexibles permet à un patient paralysé de contrôler un curseur informatique par la seule pensée."
+  },
+  {
+    "id": 12,
+    "name": "Supraconductivité à base de fer (2008)",
+    "attack": 70,
+    "hit_points": 85,
+    "rarity": 3,
+    "image_url": "",
+    "description": "En 2008, l'équipe d'Hideo Hosono découvre une nouvelle famille de matériaux supraconducteurs à haute température critique fondés sur des composés de fer et d'arsenic, bousculant les théories établies sur l'incompatibilité entre magnétisme et supraconductivité."
+  },
+  {
+    "id": 13,
+    "name": "Validation de la conjecture de Poincaré (2010) et preuves formelles assistées par IA (2026)",
+    "attack": 85,
+    "hit_points": 95,
+    "rarity": 5,
+    "image_url": "",
+    "description": "Officiellement validée en 2010 après les travaux de Grigori Perelman, la résolution de la conjecture de Poincaré clôture un siècle de topologie. En 2026, les assistants de preuve formelle couplés à l'IA automatisent la vérification et la découverte de théorèmes complexes."
+  },
+  {
+    "id": 14,
+    "name": "Découverte du boson de Higgs (2012) et détection des ondes gravitationnelles (2016)",
+    "attack": 95,
+    "hit_points": 100,
+    "rarity": 5,
+    "image_url": "",
+    "description": "En 2012, le CERN confirme l'existence du boson de Higgs, clé de la masse des particules élémentaires. En 2016, l'observatoire LIGO capte pour la première fois les ondes gravitationnelles issues de la fusion de deux trous noirs, validant les prédictions d'Einstein."
+  },
+  {
+    "id": 15,
+    "name": "Atterrissage sur une comète (mission Rosetta/Philae, 2014)",
+    "attack": 75,
+    "hit_points": 80,
+    "rarity": 4,
+    "image_url": "",
+    "description": "Le 12 novembre 2014, après un périple de dix ans dans le Système solaire, le module européen Philae largué par la sonde Rosetta réalise le premier atterrissage contrôlé sur le noyau de la comète 67P/Tchourioumov-Guérassimenko."
+  },
+  {
+    "id": 16,
+    "name": "Lanceurs spatiaux réutilisables (Falcon 9 en 2015, rattrapage en vol du Super Heavy en 2024)",
+    "attack": 90,
+    "hit_points": 95,
+    "rarity": 5,
+    "image_url": "",
+    "description": "Après le premier atterrissage vertical d'un étage orbital Falcon 9 en 2015, l'industrie spatiale franchit un nouveau cap en 2024 lorsque les bras mécaniques de la tour de lancement rattrapent en plein vol le propulseur géant Super Heavy."
+  },
+  {
+    "id": 17,
+    "name": "Télescope spatial James-Webb à miroir déployable (2021)",
+    "attack": 85,
+    "hit_points": 90,
+    "rarity": 5,
+    "image_url": "",
+    "description": "Lancé en décembre 2021, le télescope spatial James-Webb déploie dans l'espace un miroir segmenté de 6,5 mètres plaqué or. Opérant dans l'infrarouge au point de Lagrange L2, il observe les premières galaxies de l'Univers et l'atmosphère des exoplanètes."
+  },
+  {
+    "id": 18,
+    "name": "Smartphone à écran capacitif (iPhone, 2007) et liseuse à encre électronique (Kindle, 2007)",
+    "attack": 80,
+    "hit_points": 90,
+    "rarity": 4,
+    "image_url": "",
+    "description": "En 2007, l'iPhone impose l'interface tactile multipoint sans clavier physique, tandis que le Kindle d'Amazon popularise l'écran à encre électronique imitant le confort du papier. Ensemble, ils transforment la mobilité numérique et l'accès à l'écrit."
+  },
+  {
+    "id": 19,
+    "name": "Démocratisation de l'impression 3D de bureau (2009) et connecteur universel USB-C (2014)",
+    "attack": 65,
+    "hit_points": 85,
+    "rarity": 3,
+    "image_url": "",
+    "description": "L'expiration des brevets clés du dépôt de fil fondu en 2009 ouvre la fabrication additive aux ateliers et aux particuliers. Cinq ans plus tard, la norme réversible USB-C unifie la recharge haute puissance et le transfert de données."
+  },
+  {
+    "id": 20,
+    "name": "Reconnaissance corporelle 3D (Kinect, 2010), enceintes connectées (Echo, 2014) et écouteurs True Wireless (2016)",
+    "attack": 70,
+    "hit_points": 80,
+    "rarity": 3,
+    "image_url": "",
+    "description": "Des capteurs de profondeur infrarouge de Kinect en 2010 aux enceintes vocales domestiques Echo en 2014, jusqu'à l'essor des écouteurs sans fil miniatures en 2016, les interfaces matérielles s'affranchissent progressivement des câbles et des manettes."
+  },
+  {
+    "id": 21,
+    "name": "Réalité virtuelle (Oculus Rift, 2012), réalité augmentée (Pokémon GO, 2016) et informatique spatiale (Vision Pro, 2023)",
+    "attack": 80,
+    "hit_points": 85,
+    "rarity": 4,
+    "image_url": "",
+    "description": "Du renouveau des casques immersifs avec l'Oculus Rift en 2012 au phénomène planétaire de réalité augmentée géolocalisée Pokémon GO en 2016, jusqu'au casque mixte haute définition Vision Pro en 2023, le numérique s'intègre directement dans l'espace physique."
+  },
+  {
+    "id": 22,
+    "name": "Déploiement industriel des robots humanoïdes polyvalents (2026)",
+    "attack": 85,
+    "hit_points": 90,
+    "rarity": 4,
+    "image_url": "",
+    "description": "En 2026, les robots bipèdes dotés de mains articulées et pilotés par des modèles d'IA multimodaux intègrent les lignes d'assemblage et les entrepôts logistiques, capables d'effectuer des tâches de manipulation variées dans des environnements conçus pour l'humain."
+  },
+  {
+    "id": 23,
+    "name": "Cloud computing à la demande (AWS, 2006) et conteneurisation logicielle (Docker, 2013)",
+    "attack": 80,
+    "hit_points": 95,
+    "rarity": 4,
+    "image_url": "",
+    "description": "Avec le lancement d'Amazon Web Services en 2006, la puissance de calcul et le stockage deviennent des ressources louables à la demande. En 2013, Docker standardise l'empaquetage des applications en conteneurs portables, transformant l'architecture logicielle."
+  },
+  {
+    "id": 24,
+    "name": "Écosystèmes d'applications mobiles (App Store et Android, 2008)",
+    "attack": 75,
+    "hit_points": 90,
+    "rarity": 4,
+    "image_url": "",
+    "description": "Inaugurés en 2008, l'App Store d'Apple et l'Android Market de Google instaurent la distribution centralisée de logiciels mobiles. Ce modèle économique et technique transforme le téléphone en une plateforme universelle de services du quotidien."
+  },
+  {
+    "id": 25,
+    "name": "Réseaux mobiles très haut débit (4G LTE en 2009, 5G en 2018)",
+    "attack": 75,
+    "hit_points": 90,
+    "rarity": 3,
+    "image_url": "",
+    "description": "Déployée à partir de 2009, la norme 4G LTE apporte le très haut débit mobile nécessaire à la vidéo en continu. À partir de 2018, la 5G réduit drastiquement la latence et densifie les connexions pour l'Internet des objets et l'industrie connectée."
+  },
+  {
+    "id": 26,
+    "name": "Cryptomonnaies et blockchain programmable (Bitcoin en 2009, contrats intelligents Ethereum en 2015)",
+    "attack": 80,
+    "hit_points": 85,
+    "rarity": 4,
+    "image_url": "",
+    "description": "Né en 2009, le Bitcoin introduit un registre décentralisé et infalsifiable permettant les transferts de valeur sans intermédiaire. En 2015, Ethereum étend ce principe avec des contrats intelligents exécutant automatiquement du code sur la blockchain."
+  },
+  {
+    "id": 100,
+    "name": "Pouler.fr (2025)",
+    "attack": 67,
+    "hit_points": 67,
+    "rarity": 99,
+    "image_url": "",
+    "description": "RIP francis"
+  },
+  {
+    "id": 101,
+    "name": "Pouler.fr (2025)",
+    "attack": 67,
+    "hit_points": 67,
+    "rarity": 99,
+    "image_url": "",
+    "description": ""
+  }
+]
