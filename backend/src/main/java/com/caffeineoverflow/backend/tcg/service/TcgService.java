@@ -85,6 +85,14 @@ public class TcgService {
         return availableRarities.get(size - 1);
     }
 
+    public int getTokens(int sessionId) {
+        return sessionRepository.findTokensById(sessionId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Session introuvable ou interdite : " + sessionId
+                ));
+    }
+
     @Transactional
     public Card drawCard(int sessionId, int period) {
         if (period < 1 || period > 3) {
@@ -106,6 +114,14 @@ public class TcgService {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Plus aucune carte disponible pour la session " + sessionId + " et la période " + period
+            );
+        }
+
+        int consumed = sessionRepository.consumeToken(sessionId);
+        if (consumed == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Aucun token disponible pour la session : " + sessionId
             );
         }
 
@@ -157,5 +173,25 @@ public class TcgService {
         if (period < 1 || period > 3) {
             throw new IllegalArgumentException("La période doit valoir 1 (Past), 2 (Present) ou 3 (Future).");
         }
+    }
+
+    @Transactional
+    public int addTokens(int sessionId, int amount) {
+        if (amount <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le nombre de tokens à ajouter doit être strictement positif."
+            );
+        }
+
+        int updated = sessionRepository.addTokens(sessionId, amount);
+        if (updated == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Session introuvable ou interdite : " + sessionId
+            );
+        }
+
+        return sessionRepository.findTokensById(sessionId).orElse(0);
     }
 }
