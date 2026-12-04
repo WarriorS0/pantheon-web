@@ -23,14 +23,20 @@ public class TcgService {
         return cardRepository.findAll();
     }
 
-    public List<Card> getCards(Boolean exclusive, Integer rarity) {
+    public List<Card> getCards(Boolean exclusive, Integer rarity, Integer period) {
         if (rarity != null && rarity < 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "La rareté ne peut pas être négative."
             );
         }
-        return cardRepository.findFiltered(exclusive, rarity);
+        if (period != null && (period < 1 || period > 3)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La période doit valoir 1 (Past), 2 (Present) ou 3 (Future)."
+            );
+        }
+        return cardRepository.findFiltered(exclusive, rarity, period);
     }
 
     public Optional<Card> getCard(int id) {
@@ -75,5 +81,10 @@ public class TcgService {
                 "hit_points_origin", currentOriginHp,
                 "hit_points_opponent", remainingOpponentHp
         );
+    }
+    private void validatePeriod(int period) {
+        if (period < 1 || period > 3) {
+            throw new IllegalArgumentException("La période doit valoir 1 (Past), 2 (Present) ou 3 (Future).");
+        }
     }
 }

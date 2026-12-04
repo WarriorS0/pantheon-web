@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma Collection — Musée de l'Innovation</title>
+  <link rel="stylesheet" href="collection.css">
+  <script src="services/collection.mock.js" defer></script>
+  <script src="services/collection.service.js" defer></script>
+  <script src="collection.js" defer></script>
+</head>
+<body>
+
+  <!-- BARRE SUPÉRIEURE -->
+  <header class="top-bar">
+    <div class="nav-left">
+      <a href="index.html" class="btn-nav">← Accueil</a>
+      <a href="#compte" class="btn-nav">Compte</a>
+    </div>
+    <div class="collection-counter">
+      CARTES DÉBLOQUÉES : <strong>2 / 12</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Ma Collection</h1>
+
+      <!-- BARRE DE FILTRES (peuplée dynamiquement depuis /api/v1/tcg/filters) & TRI DATE FRONT -->
+      <div class="sort-bar" role="group" aria-label="Filtrer et trier la collection">
+        <div id="filter-controls" class="filter-controls"></div>
+        <button type="button" id="sort-date-btn" class="sort-btn" data-dir="default" aria-pressed="false">
+          Date
+        </button>
+      </div>
+    </div>
+
+    <!-- GRILLE DES CARTES -->
+    <section class="cards-grid">
+
+      <!-- TA CARTE (ID 2) -->
+      <a href="#modal-card-2" class="card rarity-4">
+        <div class="card-top">
+          <span class="card-year">2016</span>
+          <span class="card-rarity" title="Rareté 4/5">★★★★☆</span>
+        </div>
+
+        <div class="card-image">
+          <!-- Remplace par <img src="..." alt="..."> quand tu auras image_url -->
+          <span class="img-placeholder">IMAGE #02</span>
+        </div>
+
+        <span class="card-category">Intelligence Artificielle & Calcul quantique</span>
+        <h2 class="card-name">Deep Learning (AlexNet, 2012) et apprentissage par renforcement (AlphaGo, 2016)</h2>
+
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-label">ATK</span>
+            <span class="stat-value atk">85</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">PV</span>
+            <span class="stat-value hp">90</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- EXEMPLE 2 : AUTRE CARTE DÉBLOQUÉE -->
+      <a href="#modal-card-5" class="card rarity-3">
+        <div class="card-top">
+          <span class="card-year">2012</span>
+          <span class="card-rarity" title="Rareté 3/5">★★★☆☆</span>
+        </div>
+
+        <div class="card-image">
+          <span class="img-placeholder">IMAGE #05</span>
+        </div>
+
+        <span class="card-category">Biotechnologie & Santé</span>
+        <h2 class="card-name">Ciseaux génétiques CRISPR-Cas9</h2>
+
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-label">ATK</span>
+            <span class="stat-value atk">70</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">PV</span>
+            <span class="stat-value hp">80</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- EXEMPLE 3 : CARTE NON DÉBLOQUÉE -->
+      <div class="card locked">
+        <div class="card-top">
+          <span class="card-year">2046</span>
+          <span class="card-rarity">?????</span>
+        </div>
+
+        <div class="card-image">
+          <span class="img-placeholder">VERROUILLÉE</span>
+        </div>
+
+        <span class="card-category">Catégorie inconnue</span>
+        <h2 class="card-name">Innovation non découverte</h2>
+
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-label">ATK</span>
+            <span class="stat-value">--</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">PV</span>
+            <span class="stat-value">--</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODALE DE DÉTAIL DYNAMIQUE -->
+  <div id="card-modal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close aria-label="Fermer"></div>
+    <article class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" data-modal-close aria-label="Fermer">✕</button>
+
+      <div class="modal-layout">
+        <div id="modal-image" class="modal-image">
+          <span class="img-placeholder">IMAGE</span>
+        </div>
+
+        <div class="modal-info">
+          <div class="modal-meta">
+            <span id="modal-year" class="card-year"></span>
+            <span id="modal-rarity" class="card-rarity"></span>
+          </div>
+
+          <span id="modal-category" class="card-category"></span>
+          <h2 id="modal-title"></h2>
+
+          <p id="modal-description" class="modal-description"></p>
+
+          <div class="card-stats">
+            <div class="stat">
+              <span class="stat-label">ATTAQUE</span>
+              <span id="modal-atk" class="stat-value atk"></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">POINTS DE VIE</span>
+              <span id="modal-hp" class="stat-value hp"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+</body>
+</html>
