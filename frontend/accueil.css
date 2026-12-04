@@ -385,3 +385,29 @@ kbd {
 .btn-pingu img {
   image-rendering: pixelated;
 }
+
+/* PLATEFORME MOUVANTE (pour Pingu) */
+.moving-platform {
+  width: 10rem;
+  height: 14px;
+  margin-bottom: 2.5rem;
+  background: var(--accent);
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  animation: moving-platform 4s ease-in-out infinite alternate;
+}
+
+@keyframes moving-platform {
+  from {
+    transform: translateX(-14rem);
+  }
+  to {
+    transform: translateX(14rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving-platform {
+    animation: none;
+  }
+}
