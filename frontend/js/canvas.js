@@ -339,8 +339,8 @@ async function interactWithGacha() {
       console.log(gachaMessage);
       return;
     }
-    const period = encodeURIComponent(currentFloorIdx);
-    const res = await fetch(`${TCG_API_BASE}/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
+    const period = encodeURIComponent(currentFloorIdx+1);
+    const res = await fetch(`{TCG_API_BASE}/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     gacha.lastResponse = data;

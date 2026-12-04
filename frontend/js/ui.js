@@ -24,14 +24,10 @@ const casinoLog = document.getElementById("casino-log");
 const museumCanvas = document.getElementById("museum-canvas");
 
 async function createAndStoreSessionId() {
-  console.log("res");
   const res = await fetch("http://canalstream.ddns.net:8081/api/v1/create-session", 
     { method: "GET" }); // ajuste la méthode selon ton API (GET ou POST)
-  console.log("res");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  console.log(res);
   const data = await res.json();
-  console.log("Session créée :", data);
   const id = String(data.id);
   console.log("Session créée :", id);
   sessionStorage.setItem("tcg_session_id", id);
