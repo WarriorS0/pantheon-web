@@ -327,7 +327,7 @@ function readSessionIdFromCookie() {
   return null;
 }
 
-const TCG_API_BASE = "http://canalstream.ddns.net:8081/api/v1/tcg";
+const TCG_API_BASE = "http://canalstream.ddns.net:8081/api/v1";
 
 async function interactWithGacha() {
   if (!isNearGacha) return;
@@ -340,7 +340,7 @@ async function interactWithGacha() {
       return;
     }
     const period = encodeURIComponent(currentFloorIdx);
-    const res = await fetch(`./api/v1/tcg/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
+    const res = await fetch(`${TCG_API_BASE}/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     gacha.lastResponse = data;
