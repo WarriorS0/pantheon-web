@@ -435,3 +435,20 @@ kbd {
     animation: none;
   }
 }
+
+
+/* QUÊTE DE PINGU */
+.pingu-quest {
+  margin-top: 2rem;
+  font-family: monospace;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.pingu-quest-secret {
+  display: inline-flex;
+  margin-left: 0.5rem;
+  color: var(--accent);
+  font-weight: 700;
+}

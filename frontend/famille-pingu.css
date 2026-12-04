@@ -1,0 +1,84 @@
+/* Secret page of Pingu's quest. Base styles come from accueil.css. */
+
+.family {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(1000px, 100% - 2rem);
+  margin: 1rem auto 3rem;
+  text-align: center;
+}
+
+.family h1 {
+  font-size: clamp(3rem, 10vw, 6rem);
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+}
+
+.family-lead {
+  margin-top: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.family-text {
+  max-width: 38rem;
+  margin-top: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* The ice floe: Pingu lands on it among his family. */
+.ice {
+  position: relative;
+  width: 100%;
+  margin-top: 3rem;
+}
+
+.family-row {
+  position: relative;
+  height: 70px;
+}
+
+.ice-floe {
+  height: 34px;
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  border-radius: 40% 40% 12px 12px / 20px 20px 12px 12px;
+  box-shadow: 0 10px 30px rgba(125, 211, 252, 0.25);
+}
+
+/* 16x15 px frames, 2-frame idle strip, scaled by --s. */
+.family-penguin {
+  --s: 3;
+  position: absolute;
+  bottom: 0;
+  width: calc(16px * var(--s));
+  height: calc(15px * var(--s));
+  background: url("img/pingu-family.png") 0 0 / calc(32px * var(--s)) calc(15px * var(--s)) no-repeat;
+  image-rendering: pixelated;
+  animation: family-idle 1s steps(2) infinite;
+}
+
+.family-penguin.flip {
+  transform: scaleX(-1);
+}
+
+@keyframes family-idle {
+  to {
+    background-position: calc(-32px * var(--s)) 0;
+  }
+}
+
+.family-replay {
+  margin-top: 3rem;
+  align-items: center;
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-penguin {
+    animation: none;
+  }
+}
