@@ -1,0 +1,135 @@
+/* Mnémo — mascotte du Musée 2006–2046. Réutilise les variables de style.css. */
+
+.mnemo {
+    --mnemo-body: #6366f1;      /* bleu "futur" */
+    --mnemo-shutter: #c7d2fe;
+    --mnemo-label: #f3f5f8;
+    --mnemo-eyes: #0f1218;
+    --mnemo-glow: var(--accent, #eab308);
+    --mnemo-wing: rgba(165, 180, 252, 0.6);
+
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: min(340px, calc(100vw - 32px));
+    font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.mnemo__bubble,
+.mnemo__panel {
+    position: relative;
+    background: var(--surface, #171c26);
+    color: var(--text, #f3f5f8);
+    border: 2px solid var(--border, #2e384b);
+    border-radius: 10px;
+    padding: 12px 36px 12px 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.mnemo__panel { padding-right: 14px; display: grid; gap: 6px; }
+
+.mnemo [hidden] { display: none !important; }
+
+.mnemo__text { margin: 0; }
+
+.mnemo__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mnemo__actions:empty { display: none; }
+
+.mnemo button {
+    font: inherit;
+    cursor: pointer;
+    color: var(--text, #f3f5f8);
+    background: var(--surface-2, #1f2633);
+    border: 1px solid var(--border, #2e384b);
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+.mnemo__actions button { border-color: var(--mnemo-glow); }
+
+.mnemo__close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 0 8px !important;
+    line-height: 1.6;
+}
+
+.mnemo__bar { display: flex; align-items: center; gap: 6px; }
+.mnemo__row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.mnemo__avatar {
+    padding: 4px !important;
+    border-radius: 50% !important;
+    line-height: 0;
+}
+
+.mnemo__label { font-weight: 600; }
+.mnemo__help { margin: 0; font-size: 0.78rem; color: var(--muted, #9aa5b8); }
+.mnemo input[type="range"] { width: 100%; accent-color: var(--mnemo-glow); }
+
+/* Focus clavier bien visible */
+.mnemo :focus-visible {
+    outline: 3px solid var(--mnemo-glow);
+    outline-offset: 2px;
+}
+
+/* --- Avatar SVG --- */
+.mnemo__body { fill: var(--mnemo-body); }
+.mnemo__shutter { fill: var(--mnemo-shutter); }
+.mnemo__label-zone { fill: var(--mnemo-label); }
+.mnemo__eyes rect { fill: var(--mnemo-eyes); }
+.mnemo__glow { fill: var(--mnemo-glow); }
+.mnemo__wing { fill: var(--mnemo-wing); }
+
+/* Humeurs : visibles sans le son (couleur + forme des yeux + texte de la bulle) */
+.mnemo[data-mood="happy"]   { --mnemo-body: #10b981; }
+.mnemo[data-mood="worried"] { --mnemo-body: #f97316; }
+.mnemo[data-mood="sleepy"]  { --mnemo-body: #64748b; --mnemo-glow: #475569; }
+.mnemo[data-mood="sleepy"] .mnemo__eyes rect { height: 1px; y: 7px; }
+.mnemo[data-mood="happy"] .mnemo__eyes rect { height: 1px; }
+
+/* Micro-interactions */
+.mnemo__wing { transform-box: fill-box; transform-origin: center; animation: mnemo-flap 0.6s ease-in-out infinite alternate; }
+.mnemo__glow { animation: mnemo-glow 1.6s ease-in-out infinite alternate; }
+.mnemo[data-mood="talk"] .mnemo__svg,
+.mnemo[data-mood="happy"] .mnemo__svg { animation: mnemo-bob 0.5s ease-in-out 3; }
+.mnemo__bubble:not([hidden]) { animation: mnemo-pop 0.18s ease-out; }
+.mnemo--shake .mnemo__bar { animation: mnemo-shake 0.4s ease-in-out 2; }
+
+@keyframes mnemo-flap { from { transform: scaleY(1); } to { transform: scaleY(0.4); } }
+@keyframes mnemo-glow { from { opacity: 0.4; } to { opacity: 1; } }
+@keyframes mnemo-bob { 50% { transform: translateY(-4px); } }
+@keyframes mnemo-pop { from { transform: scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mnemo-shake { 25% { transform: translateX(-6px) rotate(-4deg); } 75% { transform: translateX(6px) rotate(4deg); } }
+
+/* Mode Clippy : plus gros, plus jaune, plus envahissant */
+.mnemo--clippy .mnemo__svg { width: 72px; height: 72px; }
+.mnemo--clippy .mnemo__bubble { border-color: #facc15; background: #fef9c3; color: #1f2937; font-size: 1rem; }
+.mnemo--clippy .mnemo__bubble button { color: #1f2937; background: #fde68a; }
+
+
+/* Respect des préférences d'animation */
+@media (prefers-reduced-motion: reduce) {
+    .mnemo *,
+    .mnemo *::before,
+    .mnemo *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

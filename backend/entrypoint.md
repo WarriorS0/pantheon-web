@@ -33,16 +33,22 @@ HTTP Code = 204 if session exists else 404
   "exclusive": [
     { "name": "Non-exclusive", "value": false },
     { "name": "Exclusive", "value": true }
+  ],
+  "period": [
+    { "name": "Past", "value": 1 },
+    { "name": "Present", "value": 2 },
+    { "name": "Future", "value": 3 }
   ]
 }
 ```
 
-`GET ./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}`
+`GET ./api/v1/tcg/card?exclusive={boolean}&rarity={value:int}&period={value:int}`
 
 ```
 Parameters:
     exclusive:boolean (optional)
     rarity:int (optional)
+    period:int (optional)
 ```
 
 ```
@@ -55,6 +61,7 @@ Parameters:
             hit_points: <value:int>
             rarity: <value:int>
             exclusive: <value:boolean>
+            period: <value:int>
             image_url: <url:URL>
             description: <description:string>
         },
@@ -73,6 +80,7 @@ Parameters:
     hit_points: <value:int>
     rarity: <value:int>
     exclusive: <value:boolean>
+    period: <value:int>
     image_url: <url:URL>
     description: <description:string>
 }
@@ -93,4 +101,61 @@ Parameters:
     hit_points_origin: <value:int>
     hit_points_opponent: <value:int>
 }
+```
+
+`GET ./api/v1/tcg/draw?sessionId={id}&period={value}`
+
+```
+Parameters:
+    sessionId:int (mandatory)
+    period:int (mandatory)
+    
+(Side effect: Adds the draw card in the session inventory)
+```
+
+```
+{
+    id: <id:int>
+    name: <name:string>
+    attack: <value:int>
+    hit_points: <value:int>
+    rarity: <value:int>
+    exclusive: <value:boolean>
+    period: <value:int>
+    image_url: <url:URL>
+    description: <description:string>
+}
+
+HTTP Code = 
+403 if given session doesn't exist
+400 if given period is invalid
+409 if no more card available to draw for the specified session
+```
+
+`GET ./api/v1/tcg/get-inventory?sessionId={id}`
+
+```
+Parameter: sessionId:int (mandatory)
+
+Returns a list of the cards owned by the specified session
+```
+```
+{
+    [
+        {
+        id: <id:int>
+        name: <name:string>
+        attack: <value:int>
+        hit_points: <value:int>
+        rarity: <value:int>
+        exclusive: <value:boolean>
+        period: <value:int>
+        image_url: <url:URL>
+        description: <description:string>
+        },
+        ...
+    ]
+}
+
+HTTP Code 403 if the session doesn't exists
 ```

@@ -1,48 +1,59 @@
 <!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Musée 2006–2046 — Édition Rétro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <!-- Écran d'accueil qui disparaît au clic -->
-  <div id="title-screen" class="title-overlay">
-    <div class="title-box">
-      <p class="retro-tag">ARCHIVE TEMPORELLE // 2006 — 2046</p>
-      <h1>MUSÉE DES RÉUSSITES HUMAINES</h1>
-      <p class="subtitle">
-        Explore les ailes du passé et stabilise les souvenirs du futur avant qu'ils ne s'effacent.
-      </p>
-      <button id="btn-start" class="btn-retro" type="button">► ENTRER DANS LE MUSÉE</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Musée 2006–2046 — Édition Rétro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="frontend/Mascotte.css" />
+  </head>
+  <body>
+    <!-- Écran d'accueil qui disparaît au clic -->
+    <div id="title-screen" class="title-overlay">
+      <div class="title-box">
+        <p class="retro-tag">ARCHIVE TEMPORELLE // 2006 — 2046</p>
+        <h1>MUSÉE DES RÉUSSITES HUMAINES</h1>
+        <p class="subtitle">
+          Explore les ailes du passé et stabilise les souvenirs du futur avant
+          qu'ils ne s'effacent.
+        </p>
+        <button id="btn-start" class="btn-retro" type="button">
+          ► ENTRER DANS LE MUSÉE
+        </button>
+      </div>
     </div>
-  </div>
 
-  <header class="topbar">
-    <div class="brand">
-      <strong class="retro-title">MUSÉE 2006–2046</strong>
-      <span id="room-badge" class="badge badge--past">HALL D'ENTRÉE</span>
-      <span class="badge">JETONS : <strong id="token-count">5</strong></span>
-    </div>
-  </header>
-
-  
-  <main class="workspace workspace--full">
-    <section class="stage-box stage-box--full" aria-label="Exploration du musée">
-      <canvas id="museum-canvas" width="1152" height="672"></canvas>
-      <!-- <p class="hint">
+    <header class="topbar">
+      <div class="brand">
+        <strong class="retro-title">MUSÉE 2006–2046</strong>
+        <span id="room-badge" class="badge badge--past">HALL D'ENTRÉE</span>
+        <span class="badge">JETONS : <strong id="token-count">5</strong></span>
+      </div>
+    </header>
+    <main class="workspace workspace--full">
+      <section
+        class="stage-box stage-box--full"
+        aria-label="Exploration du musée"
+      >
+        <canvas id="museum-canvas" width="1152" height="672"></canvas>
+        <!-- <p class="hint">
         ZQSD / Flèches : marcher · Approche-toi d'une borne pour lire l'archive.
       </p> -->
-    </section>
-  </main>
+      </section>
+    </main>
 
-  <script src="js/ui.js"></script>
-  <script src="js/coffee-transition.js"></script>
-  <script src="js/transition.js"></script>
-  <script src="js/canvas.js"></script>
-</body>
+    <script src="js/ui.js"></script>
+    <script src="js/coffee-transition.js"></script>
+    <script src="js/transition.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/Mascotte.js"></script>
+  </body>
 </html>
+
+
