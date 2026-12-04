@@ -346,3 +346,92 @@ kbd {
   height: 32px;
   background: var(--border);
 }
+
+/* BOUTON TUTORIEL PINGU */
+.btn-pingu {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn-pingu > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-pingu img {
+  image-rendering: pixelated;
+}
+
+/* PLATEFORME MOUVANTE (pour Pingu) */
+.moving-platform {
+  width: 10rem;
+  height: 14px;
+  margin-bottom: 2.5rem;
+  background: var(--accent);
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  animation: moving-platform 4s ease-in-out infinite alternate;
+}
+
+@keyframes moving-platform {
+  from {
+    transform: translateX(-14rem);
+  }
+  to {
+    transform: translateX(14rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving-platform {
+    animation: none;
+  }
+}
+
+/* ASCENSEURS : PLATEFORMES VERTICALES POUR PINGU */
+.hero {
+  position: relative;
+}
+
+.lift {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .lift {
+    display: block;
+    position: absolute;
+    top: 3rem;
+    width: 5rem;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 3px;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    animation: lift 5s ease-in-out infinite alternate;
+  }
+
+  .lift-left {
+    left: -5.5rem;
+  }
+
+  .lift-right {
+    right: -5.5rem;
+    animation-delay: -5s;
+  }
+}
+
+@keyframes lift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(24rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    animation: none;
+  }
+}
