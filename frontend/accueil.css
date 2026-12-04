@@ -411,3 +411,50 @@ kbd {
     animation: none;
   }
 }
+
+/* ASCENSEURS : PLATEFORMES VERTICALES POUR PINGU */
+.hero {
+  position: relative;
+}
+
+.lift {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .lift {
+    display: block;
+    position: absolute;
+    top: 3rem;
+    width: 5rem;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 3px;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    animation: lift 5s ease-in-out infinite alternate;
+  }
+
+  .lift-left {
+    left: -5.5rem;
+  }
+
+  .lift-right {
+    right: -5.5rem;
+    animation-delay: -5s;
+  }
+}
+
+@keyframes lift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(24rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    animation: none;
+  }
+}
