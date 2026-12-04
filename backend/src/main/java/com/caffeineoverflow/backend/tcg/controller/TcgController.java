@@ -107,4 +107,24 @@ public class TcgController {
         List<Card> inventory = tcgService.getInventory(sessionId);
         return ResponseEntity.ok(inventory);
     }
+
+    @GetMapping("/get-tokens")
+    public ResponseEntity<?> getTokens(
+            @RequestParam(name = "sessionId") int sessionId
+    ) {
+        int tokens = tcgService.getTokens(sessionId);
+        return ResponseEntity.ok(tokens);
+    }
+
+    @PostMapping("/add-token")
+    public ResponseEntity<?> addToken(
+            @RequestParam(name = "sessionId") int sessionId,
+            @RequestParam(name = "amount", defaultValue = "1") int amount
+    ) {
+        int currentTokens = tcgService.addTokens(sessionId, amount);
+        return ResponseEntity.ok(Map.of(
+                "sessionId", sessionId,
+                "tokens", currentTokens
+        ));
+    }
 }
