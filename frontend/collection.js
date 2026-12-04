@@ -40,7 +40,7 @@
   };
 
   /* -------------------------------------------------------------------------- */
-  /* Utilitaires DOM & Formatage (purs / réutilisables)                         */
+  /* Utilitaires DOM & Formatage                                                */
   /* -------------------------------------------------------------------------- */
 
   function createEl(tag, className, textContent) {
@@ -92,8 +92,18 @@
     return card?.exclusive ? "Carte exclusive" : "Collection standard";
   }
 
+  function resolveCardImageSrc(card) {
+    if (typeof card?.image_url === "string" && card.image_url.trim() !== "") {
+      return card.image_url.trim();
+    }
+    if (card?.id !== undefined && card?.id !== null && String(card.id).trim() !== "") {
+      return `img/${String(card.id).trim()}.jpeg`;
+    }
+    return null;
+  }
+
   /* -------------------------------------------------------------------------- */
-  /* Logique métier de tri (fonctions pures)                                    */
+  /* Logique métier de tri                                                      */
   /* -------------------------------------------------------------------------- */
 
   function compareCardYears(a, b, factor) {
@@ -105,9 +115,6 @@
     return (aYear - bYear) * factor;
   }
 
-  /**
-   * Trie les cartes par année selon l'override front tout en gardant les cartes verrouillées à la fin.
-   */
   function sortCardsByDate(cards, direction) {
     if (direction === "default") {
       return cards;
@@ -172,10 +179,6 @@
     return group;
   }
 
-  /**
-   * Construit les sélecteurs <select> dynamiquement depuis la réponse de /filters.
-   * Les clés associées à un tableau vide [] sont masquées.
-   */
   function renderFilterControls(filtersPayload) {
     if (!dom.filterControls || !filtersPayload || typeof filtersPayload !== "object") {
       return;
@@ -194,10 +197,19 @@
 
   function renderCardImage(container, card, placeholderText) {
     container.replaceChildren();
-    if (card?.image_url) {
+    const src = resolveCardImageSrc(card);
+    if (src && placeholderText !== "VERROUILLÉE") {
       const img = createEl("img");
-      img.src = card.image_url;
+      img.src = src;
       img.alt = card.name ?? "";
+      img.loading = "lazy";
+      img.addEventListener(
+        "error",
+        () => {
+          container.replaceChildren(createEl("span", "img-placeholder", placeholderText));
+        },
+        { once: true }
+      );
       container.appendChild(img);
       return;
     }
@@ -372,7 +384,12 @@
       const data = await service.fetchCards(state.activeFilters);
       if (seq !== state.requestSeq) return;
 
-      const cards = Array.isArray(data?.card_list) ? data.card_list : [];
+      const cards = Array.isArray(data?.card_list)
+        ? data.card_list
+        : Array.isArray(data)
+        ? data
+        : [];
+
       state.lastFetchedCards = cards;
       updateCollectionCounter(cards);
       renderCardsGrid();

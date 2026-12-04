@@ -1,112 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Musée de l'Innovation (2006 – 2046)</title>
-  <link rel="stylesheet" href="accueil.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Musée des plus belles innovations de 2006 à 2046</title>
+    <link rel="stylesheet" href="accueil.css" />
+  </head>
+  <body>
+    <!-- ENTÊTE -->
+    <header class="site-header">
+      <div class="event-banner">LA NUIT DE L'INFO 2026</div>
 
-  <!-- ENTÊTE -->
-  <header class="site-header">
-    <div class="event-banner">LA NUIT DE L'INFO 2026</div>
-
-    <div class="top-bar">
-      <!-- Haut gauche : Compte + Collection -->
-      <div class="nav-left">
-        <a href="#compte" class="btn-nav">
-          <span class="nav-title">Compte</span>
-          <span class="nav-sub">Profil & Combats</span>
-        </a>
-        <a href="collection.html" class="btn-nav">
-          <span class="nav-title">Collection</span>
-          <span class="nav-sub">Mes cartes</span>
-        </a>
-        <a href="tutoriel-pingu.html" class="btn-nav btn-pingu">
-          <img src="img/LOGO_KPS_PINGU.webp" alt="" width="32" height="40">
-          <span>
-            <span class="nav-title">Pingu</span>
-            <span class="nav-sub">Tutoriel</span>
-          </span>
-        </a>
-      </div>
-
-      <!-- Haut droite : Menu déroulant Informations -->
-      <details class="info-dropdown">
-        <summary class="btn-nav">Informations ▾</summary>
-        <div class="dropdown-content">
-          <!-- Ajoute ou modifie tes informations ici -->
-          <p><strong>Le projet :</strong> Explorez 40 ans d'inventions, de 2006 à 2046.</p>
-          <p><strong>Le jeu :</strong> Déplacez votre personnage, collectez des cartes d'innovations et affrontez d'autres visiteurs.</p>
-          <p><strong>Équipe :</strong> CaffeineOverflow.</p>
+      <div class="top-bar">
+        <!-- Haut gauche : Compte + Collection -->
+        <div class="nav-left">
+          <a href="collection.html" class="btn-nav">
+            <span class="nav-title">Collection</span>
+            <span class="nav-sub">Mes cartes</span>
+          </a>
+          <a href="tutoriel-pingu.html" class="btn-nav btn-pingu">
+            <img src="img/LOGO_KPS_PINGU.webp" alt="" width="32" height="40" />
+            <span>
+              <span class="nav-title">Pingu</span>
+              <span class="nav-sub">Tutoriel</span>
+            </span>
+          </a>
         </div>
-      </details>
-    </div>
-  </header>
+
+        <!-- Haut droite : Menu déroulant Informations -->
+        <details class="info-dropdown">
+          <summary class="btn-nav">Informations ▾</summary>
+          <div class="dropdown-content">
+            <p>
+              <strong>Le projet :</strong> Explorez 40 ans d'inventions, de 2006
+              à 2046.
+            </p>
+            <p>
+              <strong>Le jeu :</strong> Déplacez votre personnage et collectez
+              des cartes d'innovations
+            </p>
+            <p><strong>Équipe :</strong> CaffeineOverflow !</p>
+          </div>
+        </details>
+      </div>
+    </header>
 
     <!-- Pingu's quest: filled and updated by js/pingu-quest.js -->
-    <p id="pingu-quest" class="pingu-quest" aria-live="polite">Pingu a faim. Trouvez tous les poissons !</p>
+    <p id="pingu-quest" class="pingu-quest" aria-live="polite">
+      Pingu a faim. Trouvez tous les poissons !
+    </p>
 
+    <!-- CONTENU PRINCIPAL -->
+    <main class="hero">
+      <h1>Musée de l'Innovation</h1>
+      <p class="subtitle">
+        Passé, présent et futur des découvertes et inventions — 2006 à 2046
+      </p>
 
+      <!-- Les 3 étages du musée -->
+      <section class="wings">
+        <div class="wing-card">
+          <span class="year">2006</span>
+          <h2>Etage Passé</h2>
+          <p>Les révolutions numériques et scientifiques fondatrices.</p>
+        </div>
+        <div class="wing-card">
+          <span class="year">2026</span>
+          <h2>Etage Présent</h2>
+          <p>Les technologies actuelles qui transforment notre quotidien.</p>
+        </div>
+        <div class="wing-card">
+          <span class="year">2046</span>
+          <h2>Etage Futur</h2>
+          <p>Les super inventions et innovations de demain !</p>
+        </div>
+      </section>
 
-  <!-- CONTENU PRINCIPAL -->
-  <main class="hero">
-    <div class="lift lift-left" aria-hidden="true"></div>
-    <div class="lift lift-right" aria-hidden="true"></div>
-    <h1>Musée de l'Innovation</h1>
-    <p class="subtitle">Passé, présent et futur des découvertes et inventions — 2006 à 2046</p>
+      <!-- Zone centrale basse : Bouton Lancer + Commandes -->
+      <section class="launch-zone">
+        <a href="game.html" class="btn-play">
+          <span class="btn-play-icon" aria-hidden="true">▶</span>
+          <span>Rentrer dans le musée</span>
+        </a>
 
-    <!-- Les 3 ailes du musée -->
-    <section class="wings">
-      <div class="wing-card">
-        <span class="year">2006</span>
-        <h2>Aile Passé</h2>
-        <p>Les révolutions numériques et scientifiques fondatrices.</p>
-      </div>
-      <div class="wing-card">
-        <span class="year">2026</span>
-        <h2>Aile Présent</h2>
-        <p>Les technologies actuelles qui transforment notre quotidien.</p>
-      </div>
-      <div class="wing-card">
-        <span class="year">2046</span>
-        <h2>Aile Futur</h2>
-        <p>Les spéculations et innovations de demain.</p>
-      </div>
-    </section>
-
-    <div class="moving-platform" aria-hidden="true"></div>
-
-    <!-- Zone centrale basse : Bouton Lancer + Commandes -->
-    <section class="launch-zone">
-      <a href="game.html" class="btn-play">
-        <span class="btn-play-icon" aria-hidden="true">▶</span>
-        <span>Lancer le jeu</span>
-      </a>
-
-      <div class="controls-box">
-        <div class="control-group">
-          <div class="keys-zqsd">
-            <kbd>Z</kbd>
-            <div class="keys-row">
-              <kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>
+        <div class="controls-box">
+          <div class="control-group">
+            <div class="keys-zqsd">
+              <kbd>Z</kbd>
+              <div class="keys-row"><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></div>
             </div>
+            <span>Se déplacer</span>
           </div>
-          <span>Se déplacer</span>
+          <div class="control-divider"></div>
+          <div class="control-group">
+            <kbd class="key-space">ESPACE</kbd>
+            <span>Interagir</span>
+          </div>
         </div>
-        <div class="control-divider"></div>
-        <div class="control-group">
-          <kbd class="key-space">ESPACE</kbd>
-          <span>Interagir</span>
-        </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
 
-  <!-- Pingu (KPS challenge): arrows to play, P to take or release control -->
-  <script src="js/pingu.js" data-autospawn data-control></script>
-  <script src="js/back-to-top.js" data-label="Revenir en haut" defer></script>
-  <script src="js/pingu-quest.js" data-page="accueil" data-cans="3" defer></script>
-</body>
+    <!-- Pingu (KPS challenge): arrows to play, P to take or release control -->
+    <script src="js/pingu.js" data-autospawn data-control></script>
+    <script src="js/back-to-top.js" data-label="Revenir en haut" defer></script>
+    <script
+      src="js/pingu-quest.js"
+      data-page="accueil"
+      data-cans="3"
+      defer
+    ></script>
+  </body>
 </html>

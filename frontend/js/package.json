@@ -1,0 +1,22 @@
+{
+  "name": "litha-chargement-machine-a-cafe",
+  "version": "9.2.4",
+  "description": "Loader animé machine à café Litha Espresso, dessiné en Canvas 2D",
+  "main": "coffee-transition.js",
+  "exports": {
+    ".": "./coffee-transition.js"
+  },
+  "files": [
+    "coffee-transition.js",
+    "README.md"
+  ],
+  "keywords": [
+    "loader",
+    "spinner",
+    "canvas",
+    "coffee",
+    "animation"
+  ],
+  "author": "Titouan VIGNIER",
+  "license": "MIT"
+}
