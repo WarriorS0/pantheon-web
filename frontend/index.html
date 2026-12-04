@@ -43,6 +43,8 @@
 
   <!-- CONTENU PRINCIPAL -->
   <main class="hero">
+    <div class="lift lift-left" aria-hidden="true"></div>
+    <div class="lift lift-right" aria-hidden="true"></div>
     <h1>Musée de l'Innovation</h1>
     <p class="subtitle">Passé, présent et futur des découvertes et inventions — 2006 à 2046</p>
 
@@ -64,6 +66,8 @@
         <p>Les super inventions et innovations de demain !</p>
       </div>
     </section>
+
+    <div class="moving-platform" aria-hidden="true"></div>
 
     <!-- Zone centrale basse : Bouton Lancer + Commandes -->
     <section class="launch-zone">
@@ -90,6 +94,10 @@
       </div>
     </section>
   </main>
+  <script src="js/ui.js"></script>
 
+  <!-- Pingu (KPS challenge): arrows to play, P to take or release control -->
+  <script src="js/pingu.js" data-autospawn data-control></script>
+  <script src="js/back-to-top.js" data-label="Revenir en haut" defer></script>
 </body>
 </html>
