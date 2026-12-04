@@ -159,30 +159,3 @@ Returns a list of the cards owned by the specified session
 
 HTTP Code 403 if the session doesn't exists
 ```
-
-`GET ./api/v1/tcg/get-tokens?sessionId={id}`
-
-```
-Parameter: sessionId:int (mandatory)
-
-Returns the amount of tokens owned by the specified session
-```
-
-```
-1
-```
-
-`POST ./api/v1/tcg/add-token?sessionId={id}&amount={value}`
-
-```
-Parameter:
-    sessionId:int (mandatory)
-    amount:int (mandatory)
-```
-
-```
-{
-    "sessionId":1
-    "amount":1
-}
-```

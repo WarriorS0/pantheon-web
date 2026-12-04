@@ -1,0 +1,451 @@
+openapi: 3.0.3
+info:
+  title: Pantheon TCG API
+  version: 1.0.0
+  description: API REST de gestion de sessions, de cartes, de tirages aléatoires par période et de combats pour le TCG.
+
+servers:
+  - url: http://canalstream.ddns.net:8081/api/v1
+    description: Serveur
+
+tags:
+  - name: Health
+    description: Vérification de l'état du serveur
+  - name: Session
+    description: Création et vérification des sessions de jeu
+  - name: TCG - Cards
+    description: Consultation et filtrage des cartes
+  - name: TCG - Gameplay
+    description: Tirage de cartes, gestion des tokens, inventaire de session et combats
+
+paths:
+  /ok:
+    get:
+      tags: [Health]
+      summary: Vérifie que l'API est opérationnelle
+      responses:
+        '200':
+          description: Service disponible
+          content:
+            application/json:
+              schema:
+                type: string
+                example: OK
+
+  /create-session:
+    get:
+      tags: [Session]
+      summary: Crée une nouvelle session et renvoie son identifiant
+      responses:
+        '200':
+          description: Session créée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionCreatedResponse'
+
+  /get-session:
+    get:
+      tags: [Session]
+      summary: Vérifie l'existence d'une session
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Identifiant de la session à vérifier
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '204':
+          description: La session existe (aucun corps de réponse)
+        '404':
+          description: Session introuvable
+
+  /tcg/filters:
+    get:
+      tags: [TCG - Cards]
+      summary: Récupère les valeurs possibles des filtres (rareté, exclusivité, période)
+      responses:
+        '200':
+          description: Listes des filtres disponibles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiltersResponse'
+
+  /tcg/card:
+    get:
+      tags: [TCG - Cards]
+      summary: Récupère la liste des cartes avec filtrage optionnel
+      parameters:
+        - name: exclusive
+          in: query
+          required: false
+          description: Filtre sur le caractère exclusif de la carte
+          schema:
+            type: boolean
+            example: false
+        - name: rarity
+          in: query
+          required: false
+          description: Filtre sur la rareté (1 à 5)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+            example: 3
+        - name: period
+          in: query
+          required: false
+          description: Filtre sur la période (1 = Past, 2 = Present, 3 = Future)
+          schema:
+            type: integer
+            enum: [1, 2, 3]
+            example: 2
+      responses:
+        '200':
+          description: Liste des cartes correspondant aux critères
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardListResponse'
+        '400':
+          description: Paramètre invalide (ex. période hors 1, 2, 3)
+
+  /tcg/card/{id}:
+    get:
+      tags: [TCG - Cards]
+      summary: Récupère le détail d'une carte par son identifiant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant unique de la carte
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Détail de la carte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '404':
+          description: Carte introuvable
+
+  /tcg/fight:
+    get:
+      tags: [TCG - Gameplay]
+      summary: Simule un échange de dégâts entre deux cartes
+      parameters:
+        - name: origin
+          in: query
+          required: true
+          description: Identifiant de la carte attaquante
+          schema:
+            type: integer
+            example: 1
+        - name: opponent
+          in: query
+          required: true
+          description: Identifiant de la carte défenseuse
+          schema:
+            type: integer
+            example: 2
+        - name: origin_hp
+          in: query
+          required: true
+          description: Points de vie actuels de la carte attaquante
+          schema:
+            type: integer
+            example: 5
+        - name: opponent_hp
+          in: query
+          required: true
+          description: Points de vie actuels de la carte défenseuse
+          schema:
+            type: integer
+            example: 3
+      responses:
+        '200':
+          description: Points de vie restants après l'affrontement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FightResult'
+        '404':
+          description: Une des cartes spécifiées est introuvable
+
+  /tcg/draw:
+    get:
+      tags: [TCG - Gameplay]
+      summary: Tire une carte aléatoire non exclusive pour une session et une période données
+      description: |
+        Consomme 1 token de la session, tire une carte éligible (`exclusive = false`, correspondant à la `period` demandée et non encore possédée par la session) et l'ajoute à l'inventaire de la session.
+        La rareté est tirée avec une probabilité de 50 % pour la plus basse rareté encore disponible, divisée par 2 à chaque palier supérieur, et le reste attribué à la plus haute rareté disponible.
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          description: Identifiant de la session effectuant le tirage
+          schema:
+            type: integer
+            example: 1
+        - name: period
+          in: query
+          required: true
+          description: Période ciblée (1 = Past, 2 = Present, 3 = Future)
+          schema:
+            type: integer
+            enum: [1, 2, 3]
+            example: 2
+      responses:
+        '200':
+          description: Carte tirée et ajoutée à l'inventaire de la session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '400':
+          description: Période invalide (doit valoir 1, 2 ou 3)
+        '403':
+          description: Session inexistante ou solde de tokens insuffisant
+        '409':
+          description: Plus aucune carte disponible à tirer pour cette session et cette période
+
+  /tcg/get-inventory:
+    get:
+      tags: [TCG - Gameplay]
+      summary: Récupère la liste des cartes détenues par une session
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          description: Identifiant de la session
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Liste des cartes possédées par la session (tableau vide si aucun tirage effectué)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Card'
+        '403':
+          description: Session inexistante
+
+  /tcg/get-tokens:
+    get:
+      tags: [TCG - Gameplay]
+      summary: Récupère le nombre de tokens détenus par une session
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          description: Identifiant de la session
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Nombre de tokens actuellement associés à la session
+          content:
+            application/json:
+              schema:
+                type: integer
+                example: 1
+        '403':
+          description: Session inexistante
+
+  /tcg/add-token:
+    post:
+      tags: [TCG - Gameplay]
+      summary: Ajoute des tokens à une session
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          description: Identifiant de la session à créditer
+          schema:
+            type: integer
+            example: 1
+        - name: amount
+          in: query
+          required: true
+          description: Nombre de tokens à ajouter (doit être strictement positif)
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Tokens ajoutés avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddTokenResponse'
+        '400':
+          description: Montant invalide (inférieur ou égal à 0)
+        '403':
+          description: Session inexistante
+
+components:
+  schemas:
+    SessionCreatedResponse:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+          example: 1
+
+    AddTokenResponse:
+      type: object
+      required: [sessionId, amount]
+      properties:
+        sessionId:
+          type: integer
+          example: 1
+        amount:
+          type: integer
+          example: 1
+
+    IntFilterOption:
+      type: object
+      required: [name, value]
+      properties:
+        name:
+          type: string
+        value:
+          type: integer
+
+    BoolFilterOption:
+      type: object
+      required: [name, value]
+      properties:
+        name:
+          type: string
+        value:
+          type: boolean
+
+    FiltersResponse:
+      type: object
+      required: [rarity, exclusive, period]
+      properties:
+        rarity:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/IntFilterOption'
+              - properties:
+                  name:
+                    enum: [Common, Uncommon, Rare, Epic, Legendary]
+                  value:
+                    enum: [1, 2, 3, 4, 5]
+        exclusive:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/BoolFilterOption'
+              - properties:
+                  name:
+                    enum: [Non-exclusive, Exclusive]
+                  value:
+                    enum: [false, true]
+        period:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/IntFilterOption'
+              - properties:
+                  name:
+                    enum: [Past, Present, Future]
+                  value:
+                    enum: [1, 2, 3]
+      example:
+        rarity:
+          - name: Common
+            value: 1
+          - name: Uncommon
+            value: 2
+          - name: Rare
+            value: 3
+          - name: Epic
+            value: 4
+          - name: Legendary
+            value: 5
+        exclusive:
+          - name: Non-exclusive
+            value: false
+          - name: Exclusive
+            value: true
+        period:
+          - name: Past
+            value: 1
+          - name: Present
+            value: 2
+          - name: Future
+            value: 3
+
+    Card:
+      type: object
+      required: [id, name, attack, hit_points, rarity, exclusive, period, description]
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: World Wide Web
+        attack:
+          type: integer
+          example: 3
+        hit_points:
+          type: integer
+          example: 5
+        rarity:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 1
+        exclusive:
+          type: boolean
+          example: false
+        period:
+          type: integer
+          enum: [1, 2, 3]
+          description: 1 = Past, 2 = Present, 3 = Future
+          example: 1
+        image_url:
+          type: string
+          format: uri
+          nullable: true
+          example: null
+        description:
+          type: string
+          example: Tim Berners-Lee links the world, one hyperlink at a time.
+
+    CardListResponse:
+      type: object
+      required: [card_list]
+      properties:
+        card_list:
+          type: array
+          items:
+            $ref: '#/components/schemas/Card'
+
+    FightResult:
+      type: object
+      required: [hit_points_origin, hit_points_opponent]
+      properties:
+        hit_points_origin:
+          type: integer
+          example: 1
+        hit_points_opponent:
+          type: integer
+          example: 0
