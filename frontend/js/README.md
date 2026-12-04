@@ -154,3 +154,8 @@ Le paquet s'importe aussi sous Node.js, avec `require` ou `import` (pour lire `T
 ## Licence
 
 MIT
+
+##### Défi CESI -- Mascotte
+
+On a créé une mascotte s'appelant Mnémo qui donne des conseils, fait des blagues, ou autre en fonction des déplacements de l'utilisateur.
+Ily a un menu avec un slider en bas à droite qui peut être activé et désactivé via un bouton.

@@ -30,7 +30,7 @@
         { name: "Muette",   minPriority: Infinity, cooldownMs: Infinity, idleFactor: Infinity, moods: [] },
         { name: "Discrète", minPriority: 3, cooldownMs: 500, idleFactor: 4, moods: ["tips"] },
         { name: "Normale",  minPriority: 2, cooldownMs: 300, idleFactor: 2, moods: ["tips", "humour"] },
-        { name: "Bavarde",  minPriority: 1, cooldownMs: 10,  idleFactor: 1, moods: ["tips", "humour", "bavard"] },
+        { name: "Bavarde",  minPriority: 1, cooldownMs: 200,  idleFactor: 1, moods: ["tips", "humour", "bavard"] },
         { name: "Clippy",   minPriority: 0, cooldownMs: 30,  idleFactor: 1, moods: ["tips", "humour", "bavard"] },
     ];
 
@@ -38,8 +38,8 @@
     const P = { CHATTER: 0, CONTEXT: 1, HELP: 2, CRITICAL: 3 };
 
     const IDLE_MS = 3000;           // inactivité avant intervention (multiplié par idleFactor)
-    const BUBBLE_MS = 4500;          // durée d'affichage d'une bulle (hors action)
-    const CLIPPY_NAG_MS = 650;    // en mode Clippy, il revient insister
+    const BUBBLE_MS = 8000;          // durée d'affichage d'une bulle (hors action)
+    const CLIPPY_NAG_MS = 900;    // en mode Clippy, il revient insister
 
     const defaults = { level: 2, muted: false };
 
@@ -230,10 +230,7 @@
     const IDLE_LINES = {
         // Astuces utiles : seul lot autorisé en Discrète
         tips: [
-            { text: "Toujours là ? Astuce : « Téléportation Aléatoire » vous dépose devant une borne au hasard." },
-            { text: "Astuce : le bouton « Ancrer ce souvenir » ajoute +25 % de clarté à la borne la plus proche." },
-            { text: "Les souvenirs de l'étage 2046 s'effacent tout seuls. Passez les voir de temps en temps." },
-            { text: "Au Casino, le pari prudent gagne 3 fois sur 4. Le Quitte/Double est plus risqué." },
+            { text: "Quête : Pingu a besoin d'aide ! Appuyez sur P pour lui venir en aide."},
             { text: "Les cases ▲ et ▼ sont des escaliers : marchez dessus pour changer d'étage." },
             { text: "Astuce : Alt+M ouvre mes réglages si je deviens trop bavard." },
         ],
