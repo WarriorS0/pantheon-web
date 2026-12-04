@@ -11,20 +11,53 @@ const clarityLabel = document.getElementById("clarity-label");
 const tokenCount = document.getElementById("token-count");
 const casinoLog = document.getElementById("casino-log");
 
+
+const SESSION_COOKIE_NAME = "tcg_session_id";
+
+function setSessionCookie(id, days = 7) {
+  const maxAge = days * 24 * 60 * 60;
+  document.cookie = `${encodeURIComponent(SESSION_COOKIE_NAME)}=${encodeURIComponent(String(id))}; path=/; max-age=${maxAge}; SameSite=Lax`;
+}
+
+function getSessionId() {
+  const target = `${encodeURIComponent(SESSION_COOKIE_NAME)}=`;
+  for (const part of document.cookie.split("; ")) {
+    if (part.startsWith(target)) {
+      const val = decodeURIComponent(part.slice(target.length));
+      return val !== "" ? val : null;
+    }
+  }
+  return null;
+}
+
+async function createAndStoreSessionId() {
+  const res = await fetch("./api/v1/create-session", {
+    method: "GET",
+    headers: { Accept: "application/json" }
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const data = await res.json();
+  if (data.id === undefined || data.id === null) {
+    throw new Error("Réponse invalide : 'id' manquant");
+  }
+
+  const sessionId = String(data.id);
+  setSessionCookie(sessionId);
+  return sessionId;
+}
+
+window.getSessionId = getSessionId;
+window.createAndStoreSessionId = createAndStoreSessionId;
+
+
 if (btnStart && titleScreen) {
   btnStart.addEventListener("click", async () => {
     titleScreen.classList.add("is-hidden");
     try {
-    const response = await fetch('/api/v1/tcg/ok', {
-      method: 'GET',
-    });
+    const id = await createAndStoreSessionId();
+    console.log("Session créée (id) :", id);
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const text = await response.text();
-    console.log('Réponse du backend :', text); // "OK"
   } catch (error) {
     console.error('Erreur :', error);
   }

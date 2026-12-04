@@ -152,6 +152,20 @@ let currentFloorIdx = 0;
 let stairCooldown = 0;
 let activeBooth = null;
 
+// --- LE GACHA ---
+const gacha = {
+  id: "gacha-01",
+  name: "Gacha",
+  floorId: 0,
+  x: 10 * TILE,
+  y: 12 * TILE,
+  active: false,
+  lastResponse: null
+};
+let isNearGacha = false;
+let gachaMessage = "";
+
+
 const player = {
   x: FLOORS[0].spawn.x,
   y: FLOORS[0].spawn.y,
@@ -270,6 +284,83 @@ function checkStairs() {
   }
 }
 
+function readSessionIdFromCookie() {
+  const target = "tcg_session_id=";
+  for (const part of document.cookie.split("; ")) {
+    if (part.startsWith(target)) {
+      const val = decodeURIComponent(part.slice(target.length));
+      return val !== "" ? val : null;
+    }
+  }
+  return null;
+}
+
+async function interactWithGacha() {
+  if (currentFloor().id !== gacha.floorId || !isNearGacha) return;
+
+  gacha.active = !gacha.active;
+  gachaMessage = gacha.active ? "Gacha activé..." : "Gacha désactivé.";
+
+  try {
+    let sessionId =
+      (typeof window.getSessionId === "function" ? window.getSessionId() : null) ??
+      readSessionIdFromCookie();
+
+    // Optionnel : crée automatiquement une session si le cookie n'existe pas encore
+    if (!sessionId && typeof window.createAndStoreSessionId === "function") {
+      sessionId = await window.createAndStoreSessionId();
+    }
+
+    if (!sessionId) {
+      gachaMessage = "Aucune session trouvée.";
+      return;
+    }
+    const period = encodeURIComponent(gacha.floorId);
+    const res = await fetch(`./api/v1/tcg/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    gacha.lastResponse = data;
+    gachaMessage = `Carte tirée : ${data.name ?? JSON.stringify(data)}`;
+    console.log(gachaMessage);
+  } catch (err) {
+    console.error("Erreur backend sur gacha :", err);
+    gachaMessage = `Gacha (${gacha.active ? "ON" : "OFF"}) · Hors ligne`;
+  }
+}
+
+function drawGacha() {
+  if (currentFloor().id !== gacha.floorId) return;
+
+  const bx = gacha.x;
+  const by = gacha.y;
+
+  // Halo si le joueur est proche
+  if (isNearGacha) {
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx - 3, by - 3, TILE + 6, TILE + 6);
+  }
+
+  // Corps du gacha
+  ctx.fillStyle = gacha.active ? "#f59e0b" : "#8b5cf6";
+  ctx.fillRect(bx + 4, by + 4, TILE - 8, TILE - 8);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(bx + 10, by + 10, TILE - 20, 8);
+
+  // Label au-dessus
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 10px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(isNearGacha ? "[E] Gacha" : "Gacha", bx + TILE / 2, by - 5);
+
+  // Message d'état si présent
+  if (gachaMessage && isNearGacha) {
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 11px monospace";
+    ctx.fillText(gachaMessage, bx + TILE / 2, by + TILE + 14);
+  }
+}
+
 function drawPlayer() {
   const x = Math.round(player.x);
   const y = Math.round(player.y);
@@ -342,16 +433,20 @@ function renderCanvas() {
     ctx.textAlign = "center";
     ctx.fillText(b.year, b.x + TILE / 2, b.y - 4);
   });
-
+  drawGacha();
   drawPlayer();
   drawTransitionOverlay(ctx, canvas);
 }
 
-window.addEventListener("keydown", (e) => {
+window.addEventListener("keydown", async (e) => {
   const k = e.key.toLowerCase();
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", "z", "q", "s", "d", "w", "a"].includes(k)) {
     e.preventDefault();
     pressed[k] = true;
+  }
+  else if (k === "e" && !e.repeat) {
+    e.preventDefault();
+    await interactWithGacha();
   }
 });
 
@@ -435,6 +530,10 @@ setInterval(() => {
     }
 
     checkStairs();
+
+    isNearGacha =
+      currentFloor().id === gacha.floorId &&
+      Math.hypot(player.x - gacha.x, player.y - gacha.y) < 42;
 
     const near = currentFloor().booths.find((b) => Math.hypot(player.x - b.x, player.y - b.y) < 42);
     if (near && near !== activeBooth) {
