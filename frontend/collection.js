@@ -2,6 +2,7 @@
   "use strict";
 
   const MAX_RARITY = 5;
+  const GAME_STARTED_KEY = "pantheon.gameStarted";
   const DATE_CYCLE = ["default", "asc", "desc"];
   const FILTER_LABELS = {
     rarity: "Rareté",
@@ -20,6 +21,7 @@
   };
 
   const dom = {
+    backToGameBtn: document.getElementById("btn-back-game"),
     filterControls: document.getElementById("filter-controls"),
     sortDateBtn: document.getElementById("sort-date-btn"),
     cardsGrid: document.querySelector(".cards-grid"),
@@ -328,6 +330,28 @@
   /* Contrôleur & cycle de vie                                                  */
   /* -------------------------------------------------------------------------- */
 
+  function hasLaunchedGame() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("from") === "game") {
+      try {
+        sessionStorage.setItem(GAME_STARTED_KEY, "true");
+      } catch (_err) {
+        // Ignoré si sessionStorage est bloqué
+      }
+      return true;
+    }
+    try {
+      return sessionStorage.getItem(GAME_STARTED_KEY) === "true";
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function syncBackToGameButton() {
+    if (!dom.backToGameBtn) return;
+    dom.backToGameBtn.hidden = !hasLaunchedGame();
+  }
+
   function syncDateButton() {
     if (!dom.sortDateBtn) return;
     const isActive = state.dateDir !== "default";
@@ -381,6 +405,7 @@
 
   async function init() {
     bindEvents();
+    syncBackToGameButton();
     syncDateButton();
 
     const service = window.CollectionService;

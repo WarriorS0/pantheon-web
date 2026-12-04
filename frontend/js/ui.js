@@ -1,3 +1,12 @@
+const GAME_STARTED_KEY = "pantheon.gameStarted";
+if (document.getElementById("museum-canvas")) {
+  try {
+    sessionStorage.setItem(GAME_STARTED_KEY, "true");
+  } catch (_err) {
+    // Stockage de session indisponible (navigation privée / restreinte)
+  }
+}
+
 let tokens = 5;
 let muted = false;
 
