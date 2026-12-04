@@ -37,7 +37,7 @@
 
     const IDLE_MS = 3000;           // inactivité avant intervention
     const BUBBLE_MS = 4500;          // durée d'affichage d'une bulle (hors action)
-    const CLIPPY_NAG_MS = 5650;    // en mode Clippy, il revient insister
+    const CLIPPY_NAG_MS = 650;    // en mode Clippy, il revient insister
 
     const defaults = { level: 2, muted: false };
 
