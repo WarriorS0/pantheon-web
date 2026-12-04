@@ -131,3 +131,31 @@ HTTP Code =
 400 if given period is invalid
 409 if no more card available to draw for the specified session
 ```
+
+`GET ./api/v1/tcg/get-inventory?sessionId={id}`
+
+```
+Parameter: sessionId:int (mandatory)
+
+Returns a list of the cards owned by the specified session
+```
+```
+{
+    [
+        {
+        id: <id:int>
+        name: <name:string>
+        attack: <value:int>
+        hit_points: <value:int>
+        rarity: <value:int>
+        exclusive: <value:boolean>
+        period: <value:int>
+        image_url: <url:URL>
+        description: <description:string>
+        },
+        ...
+    ]
+}
+
+HTTP Code 403 if the session doesn't exists
+```
