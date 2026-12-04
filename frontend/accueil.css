@@ -16,7 +16,10 @@
 }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
   background-color: var(--bg);
   background-image:
     linear-gradient(rgba(42, 52, 71, 0.25) 1px, transparent 1px),
@@ -64,7 +67,11 @@ body {
   display: flex;
   flex-direction: column;
   padding: 0.65rem 1.15rem;
-  background: linear-gradient(180deg, rgba(26, 34, 50, 0.95) 0%, rgba(16, 21, 31, 0.95) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(26, 34, 50, 0.95) 0%,
+    rgba(16, 21, 31, 0.95) 100%
+  );
   border: 1px solid rgba(56, 189, 248, 0.22);
   border-radius: 4px;
   color: var(--text);
@@ -73,12 +80,20 @@ body {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 4px 12px rgba(0, 0, 0, 0.35);
-  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
+  transition:
+    transform 0.18s ease,
+    border-color 0.2s ease,
+    box-shadow 0.22s ease,
+    background 0.2s ease;
 }
 
 .btn-nav:hover {
   border-color: rgba(56, 189, 248, 0.75);
-  background: linear-gradient(180deg, rgba(32, 43, 64, 0.98) 0%, rgba(20, 27, 40, 0.98) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(32, 43, 64, 0.98) 0%,
+    rgba(20, 27, 40, 0.98) 100%
+  );
   transform: translateY(-2px);
   box-shadow:
     inset 0 1px 0 rgba(125, 211, 252, 0.25),
@@ -223,7 +238,12 @@ body {
   justify-content: center;
   gap: 0.75rem;
   padding: 1.05rem 3.25rem;
-  background: linear-gradient(135deg, #7dd3fc 0%, var(--accent) 45%, #0284c7 100%);
+  background: linear-gradient(
+    135deg,
+    #7dd3fc 0%,
+    var(--accent) 45%,
+    #0284c7 100%
+  );
   color: #06101c;
   font-weight: 800;
   font-size: 1.12rem;
@@ -236,7 +256,10 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     0 0 24px rgba(56, 189, 248, 0.35),
     0 10px 22px rgba(0, 0, 0, 0.45);
-  transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.22s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
 }
 
 .btn-play::before {
@@ -345,4 +368,20 @@ kbd {
   width: 1px;
   height: 32px;
   background: var(--border);
+}
+
+/* BOUTON TUTORIEL PINGU */
+.btn-pingu {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn-pingu > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-pingu img {
+  image-rendering: pixelated;
 }

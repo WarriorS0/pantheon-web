@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutoriel Pingu · Musée de l'Innovation</title>
+    <link rel="icon" href="img/LOGO_KPS_PINGU.webp" />
+    <link rel="stylesheet" href="accueil.css" />
+    <link rel="stylesheet" href="tutoriel-pingu.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="event-banner">LA NUIT DE L'INFO 2026</div>
+      <div class="top-bar">
+        <div class="nav-left">
+          <a href="index.html" class="btn-nav">
+            <span class="nav-title">← Accueil</span>
+            <span class="nav-sub">Musée de l'Innovation</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="tuto">
+      <section class="tuto-intro">
+        <img
+          src="img/LOGO_KPS_PINGU.webp"
+          alt=""
+          width="96"
+          height="120"
+          class="tuto-portrait"
+        />
+
+        <div>
+          <h1>Tutoriel Pingu</h1>
+          <p>
+            Pingu, la mascotte de KPS, s'est glissé dans le musée. Pour lui,
+            chaque élément de la page est une plateforme : les titres, les
+            cartes, les boutons, les images. Rien n'est prévu pour lui à
+            l'avance, il découvre la page tout seul. Ce tutoriel vous apprend à
+            le guider.
+          </p>
+        </div>
+      </section>
+
+      <section class="tuto-section">
+        <h2>Commandes</h2>
+        <ul class="tuto-keys">
+          <li><kbd>←</kbd> <kbd>→</kbd> marcher</li>
+          <li><kbd>↑</kbd> sauter, maintenir pour sauter plus haut</li>
+          <li>
+            <kbd>↑</kbd> à nouveau en l'air : battre des ailes et remonter un
+            peu (3 battements par vol)
+          </li>
+          <li><kbd>↑</kbd> maintenu pendant une chute : planer</li>
+          <li><kbd>↓</kbd> s'accroupir, ou glisser sur le ventre en courant</li>
+          <li>
+            <kbd>↓</kbd><kbd>↓</kbd> ou <kbd>↓</kbd>+<kbd>↑</kbd> descendre à
+            travers l'élément sous Pingu
+          </li>
+          <li>
+            <kbd>P</kbd> / <kbd>Échap</kbd> prendre ou rendre le contrôle (les
+            flèches reviennent à la page)
+          </li>
+          <li>
+            <kbd>Souris</kbd> attraper Pingu et le déplacer, le lâcher en
+            mouvement pour le lancer
+          </li>
+        </ul>
+        <div class="tuto-actions">
+          <button
+            type="button"
+            class="tuto-btn tuto-btn-primary"
+            id="pingu-drop"
+          >
+            Lâcher Pingu ici
+          </button>
+          <button type="button" class="tuto-btn" id="pingu-control">
+            Prendre le contrôle
+          </button>
+          <button
+            type="button"
+            class="tuto-btn"
+            id="pingu-debug"
+            aria-pressed="false"
+          >
+            Afficher les plateformes
+          </button>
+        </div>
+        <dl class="tuto-readout" id="pingu-readout" hidden>
+          <dt>Position</dt>
+          <dd data-field="position"></dd>
+          <dt>Animation</dt>
+          <dd data-field="anim"></dd>
+          <dt>Battements restants</dt>
+          <dd data-field="flaps"></dd>
+          <dt>Posé sur</dt>
+          <dd><code data-field="ground"></code></dd>
+          <dt>Plateformes</dt>
+          <dd data-field="platforms"></dd>
+        </dl>
+      </section>
+
+      <section class="tuto-section">
+        <h2>1. L'escalier</h2>
+        <p>
+          Chaque marche est à portée d'un saut complet. Maintenez
+          <kbd>↑</kbd> pour monter le plus haut possible.
+        </p>
+        <div class="tuto-course" style="height: 520px" aria-hidden="true">
+          <div
+            class="tuto-ledge"
+            style="left: 4%; bottom: 70px; width: 16%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 22%; bottom: 160px; width: 16%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 40%; bottom: 250px; width: 16%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 58%; bottom: 340px; width: 16%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 76%; bottom: 430px; width: 16%"
+          ></div>
+          <div class="tuto-floor"></div>
+        </div>
+      </section>
+
+      <section class="tuto-section">
+        <h2>2. La tour à battements</h2>
+        <p>
+          Les plateformes sont trop espacées pour un simple saut : sautez, puis
+          rappuyez sur <kbd>↑</kbd> en l'air pour battre des ailes.
+        </p>
+        <div class="tuto-course" style="height: 620px" aria-hidden="true">
+          <div
+            class="tuto-ledge"
+            style="left: 8%; bottom: 170px; width: 22%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 38%; bottom: 350px; width: 22%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 68%; bottom: 530px; width: 22%"
+          ></div>
+          <div class="tuto-floor"></div>
+        </div>
+      </section>
+
+      <section class="tuto-section">
+        <h2>3. Le vide à planer</h2>
+        <p>
+          Grimpez la pile de gauche en sautant tout droit, puis maintenez
+          <kbd>↑</kbd> pendant la chute pour planer jusqu'à la plateforme de
+          droite.
+        </p>
+        <div class="tuto-course" style="height: 620px" aria-hidden="true">
+          <div
+            class="tuto-ledge"
+            style="left: 2%; bottom: 120px; width: 18%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 2%; bottom: 250px; width: 18%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 2%; bottom: 380px; width: 18%"
+          ></div>
+          <div
+            class="tuto-ledge"
+            style="left: 56%; bottom: 180px; width: 22%"
+          ></div>
+          <div class="tuto-floor"></div>
+        </div>
+      </section>
+
+      <section class="tuto-section">
+        <h2>4. Boutons et liens</h2>
+        <p>
+          Tous les boutons et les liens réagissent à Pingu, comme à un clic de
+          souris : frappez-les par en dessous en sautant, ou posez-vous dessus
+          et appuyez sur <kbd>↓</kbd>. Le bouton de droite porte
+          <code>data-pingu-action="none"</code> : Pingu le laisse tranquille.
+        </p>
+        <div class="tuto-course tuto-target-zone">
+          <button
+            type="button"
+            class="tuto-btn tuto-btn-primary tuto-target"
+            id="pingu-target"
+          >
+            Touché 0 fois
+          </button>
+          <label class="tuto-target tuto-target-check"
+            ><input type="checkbox" /> Une case à cocher</label
+          >
+          <button
+            type="button"
+            class="tuto-btn tuto-target tuto-target-off"
+            data-pingu-action="none"
+            id="pingu-off"
+          >
+            Souris uniquement
+          </button>
+          <div class="tuto-floor" aria-hidden="true"></div>
+        </div>
+        <p class="tuto-status" id="pingu-status" aria-live="polite"></p>
+      </section>
+
+      <section class="tuto-section">
+        <h2>5. Éléments spéciaux</h2>
+        <p>
+          Cette boîte cache ce qui dépasse : seule la partie visible de la barre
+          est une plateforme.
+        </p>
+        <div class="tuto-clip" aria-hidden="true">
+          <div class="tuto-clip-bar"></div>
+        </div>
+        <p>
+          Cette barre bouge avec une animation CSS : Pingu est emporté avec
+          elle.
+        </p>
+        <div class="tuto-mover" aria-hidden="true"></div>
+        <div class="tuto-ignored" data-pingu="ignore">
+          Cette boîte porte <code>data-pingu="ignore"</code> : Pingu passe à
+          travers.
+        </div>
+        <div class="tuto-course" style="height: 220px" aria-hidden="true">
+          <div class="tuto-floor"></div>
+        </div>
+      </section>
+
+      <section class="tuto-section">
+        <h2>6. Retour en haut</h2>
+        <p>
+          Le bouton « Revenir en haut », en bas à droite, est un bouton comme
+          les autres. Grimpez dessus puis appuyez sur <kbd>↓</kbd>, ou
+          frappez-le en sautant : Pingu remonte avec la page.
+        </p>
+        <div class="tuto-course" style="height: 160px" aria-hidden="true">
+          <div class="tuto-floor"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="tutoriel-pingu.js" defer></script>
+    <script src="js/pingu.js" data-autospawn data-control></script>
+    <script src="js/back-to-top.js" data-label="Revenir en haut" defer></script>
+  </body>
+</html>
