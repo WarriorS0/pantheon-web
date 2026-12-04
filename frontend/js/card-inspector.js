@@ -41,7 +41,7 @@
         transform:translateY(10px) scale(0.97);
         transition:opacity ${FADE_MS}ms ease, transform ${FADE_MS}ms ease;
       ">
-        <button type="button" id="card-modal-close" class="card-modal__close" aria-label="Fermer" style="position:absolute;top:10px;right:10px;padding:4px 10px;cursor:pointer;">✕</button>
+        <button type="button" id="card-modal-close" class="card-modal__close" aria-label="Fermer" style="position:absolute;top:10px;right:10px;padding:4px 10px;cursor:pointer;">âœ•</button>
         <div class="card-modal__media" style="width:100%;aspect-ratio:16/10;background:#0f141e;border:1px solid #2b384e;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
           <img id="card-modal-img" alt="" style="display:none;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 320ms ease;" />
           <div id="card-modal-placeholder" class="card-modal__placeholder" style="font-family:monospace;font-size:0.85rem;color:#94a3b8;text-align:center;padding:12px;"></div>
@@ -53,7 +53,7 @@
           <div id="card-modal-atk" class="card-modal__stat" style="background:#0f141e;border:1px solid #2b384e;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:0.9rem;"></div>
           <div id="card-modal-hp" class="card-modal__stat" style="background:#0f141e;border:1px solid #2b384e;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:0.9rem;"></div>
         </div>
-        <div class="card-modal__footer" style="margin-top:12px;font-size:0.78rem;color:#94a3b8;text-align:right;">[Espace] ou [Échap] pour fermer</div>
+        <div class="card-modal__footer" style="margin-top:12px;font-size:0.78rem;color:#94a3b8;text-align:right;">[Espace] ou [Ã‰chap] pour fermer</div>
       </div>
     `;
 
@@ -94,8 +94,8 @@
     hpEl.textContent = `HP : ${card.hit_points ?? "-"}`;
 
     const pills = [];
-    if (card.period !== undefined && card.period !== null) pills.push(`Période ${card.period}`);
-    if (card.rarity !== undefined && card.rarity !== null) pills.push(`Rareté ${card.rarity}`);
+    if (card.period !== undefined && card.period !== null) pills.push(`PÃ©riode ${card.period}`);
+    if (card.rarity !== undefined && card.rarity !== null) pills.push(`RaretÃ© ${card.rarity}`);
     if (card.exclusive) {
       pills.push(
         `<span class="card-modal__pill card-modal__pill--excl" style="background:#1e293b;border:1px solid rgba(234,179,8,0.7);color:#fde047;padding:2px 8px;border-radius:999px;">Exclusif</span>`
