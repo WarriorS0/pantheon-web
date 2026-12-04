@@ -322,16 +322,17 @@ function renderCanvas() {
       const ty = r * TILE;
 
       if (cell === 1) {
+        const hasWallAbove = r > 0 && fl.tiles[r - 1][c] === 1;
         const hasFloorBelow =
           r + 1 < fl.tiles.length &&
           fl.tiles[r + 1][c] !== 1 &&
           fl.tiles[r + 1][c] !== -1;
         ctx.fillStyle = "#242e40";
         ctx.fillRect(tx, ty, TILE, TILE);
-
-        ctx.fillStyle = "#334158";
-        ctx.fillRect(tx, ty, TILE, 2);
-
+        if (!hasWallAbove) {
+          ctx.fillStyle = "#334158";
+          ctx.fillRect(tx, ty, TILE, 2);
+        }
         if (hasFloorBelow) {
           ctx.fillStyle = "#141a24";
           ctx.fillRect(tx, ty + TILE - 5, TILE, 5);
