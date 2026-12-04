@@ -24,18 +24,20 @@
     const STORAGE_KEY = "mnemo.settings";
 
     // 0 = muette (ne parle que si on l'appelle), 4 = mode Clippy (volontairement pénible)
+    //  idleFactor : multiplie IDLE_MS (plus le niveau est discret, plus Mnémo attend avant de parler)
+    //  moods      : lots de messages spontanés autorisés à ce niveau (voir IDLE_LINES)
     const LEVELS = [
-        { name: "Muette",   minPriority: Infinity, cooldownMs: Infinity },
-        { name: "Discrète", minPriority: 3, cooldownMs: 20000 },
-        { name: "Normale",  minPriority: 2, cooldownMs: 8000 },
-        { name: "Bavarde",  minPriority: 1, cooldownMs: 3000 },
-        { name: "Clippy",   minPriority: 0, cooldownMs: 30 },
+        { name: "Muette",   minPriority: Infinity, cooldownMs: Infinity, idleFactor: Infinity, moods: [] },
+        { name: "Discrète", minPriority: 3, cooldownMs: 500, idleFactor: 4, moods: ["tips"] },
+        { name: "Normale",  minPriority: 2, cooldownMs: 300, idleFactor: 2, moods: ["tips", "humour"] },
+        { name: "Bavarde",  minPriority: 1, cooldownMs: 10,  idleFactor: 1, moods: ["tips", "humour", "bavard"] },
+        { name: "Clippy",   minPriority: 0, cooldownMs: 30,  idleFactor: 1, moods: ["tips", "humour", "bavard"] },
     ];
 
     // Priorités des messages
     const P = { CHATTER: 0, CONTEXT: 1, HELP: 2, CRITICAL: 3 };
 
-    const IDLE_MS = 3000;           // inactivité avant intervention
+    const IDLE_MS = 3000;           // inactivité avant intervention (multiplié par idleFactor)
     const BUBBLE_MS = 4500;          // durée d'affichage d'une bulle (hors action)
     const CLIPPY_NAG_MS = 650;    // en mode Clippy, il revient insister
 
@@ -156,14 +158,15 @@
      * @param {string} [msg.once]    identifiant : ne le dire qu'une fois
      * @param {Array<{label:string, run:Function}>} [msg.actions]  boutons d'aide concrète
      * @param {boolean} [msg.force]  demandé explicitement par l'utilisateur
+     * @param {boolean} [msg.spontaneous]  message d'inactivité, déjà choisi selon le niveau (LEVELS.moods)
      */
     function say(msg) {
         const level = LEVELS[settings.level];
         const now = Date.now();
 
         if (!msg.force) {
-            if (settings.muted) return false;
-            if (msg.priority < level.minPriority) return false;
+            if (settings.muted || settings.level === 0) return false;
+            if (!msg.spontaneous && msg.priority < level.minPriority) return false;
             if (msg.once && seen.has(msg.once)) return false;
             const critical = msg.priority >= P.CRITICAL;
             if (!critical && now - lastSpokeAt < level.cooldownMs) return false;
@@ -209,35 +212,77 @@
 
     const isClippy = () => settings.level === LEVELS.length - 1 && !settings.muted;
 
+    // Tire au hasard sans répéter la dernière phrase du même lot.
+    const lastPicked = new Map();
+    function pick(arr) {
+        if (arr.length < 2) return arr[0];
+        let item;
+        do {
+            item = arr[Math.floor(Math.random() * arr.length)];
+        } while (item === lastPicked.get(arr));
+        lastPicked.set(arr, item);
+        return item;
+    }
+
+    // ---------------------------------------------------------------------------
+    // Messages spontanés (inactivité), rangés par lot. Chaque niveau choisit ses lots.
+    // ---------------------------------------------------------------------------
+    const IDLE_LINES = {
+        // Astuces utiles : seul lot autorisé en Discrète
+        tips: [
+            { text: "Toujours là ? Astuce : « Téléportation Aléatoire » vous dépose devant une borne au hasard." },
+            { text: "Astuce : le bouton « Ancrer ce souvenir » ajoute +25 % de clarté à la borne la plus proche." },
+            { text: "Les souvenirs de l'étage 2046 s'effacent tout seuls. Passez les voir de temps en temps." },
+            { text: "Au Casino, le pari prudent gagne 3 fois sur 4. Le Quitte/Double est plus risqué." },
+            { text: "Les cases ▲ et ▼ sont des escaliers : marchez dessus pour changer d'étage." },
+            { text: "Astuce : Alt+M ouvre mes réglages si je deviens trop bavard." },
+        ],
+        // Humour léger : Normale et au-dessus
+        humour: [
+            { text: "Vous avez l'air pensif. Dois-je lancer une recherche sur « Pourquoi le temps passe-t-il aussi vite » ?" },
+            { text: "Il semble que vous soyez debout depuis un moment. Avez-vous pensé à reposer vos jambes ? Non ? Très bien, je note." },
+            { text: "Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire." },
+            { text: "Saviez-vous qu'une disquette contient 1,44 Mo ? Moi, j'en contiens plus. Enfin, je crois." },
+        ],
+        // Bavardage : Bavarde et Clippy
+        bavard: [
+            { text: "Vous n'avez rien fait depuis 3 secondes. Tout va bien ?" },
+            { text: "Je m'ennuie un peu. On va voir les bornes de 2046 ? Elles sont toutes neuves. Enfin, elles le seront." },
+            { text: "Petit rappel : je suis là. Juste là. En bas à droite. Bonjour." },
+            { text: "J'ai rangé les archives par ordre alphabétique, puis chronologique, puis par couleur. Il est quelle heure ?" },
+        ],
+    };
+
+    // Messages insistants du mode Clippy
+    const CLIPPY_LINES = [
+        { text: "On dirait que vous visitez un musée ! Voulez-vous de l'aide pour visiter le musée ?" },
+        { text: "Je suis toujours là ! Vous saviez que les souvenirs de 2046 s'effacent ? Moi oui. Je le sais. Tout le temps." },
+        { text: "Besoin d'aide pour faire semblant d'avoir compris le message artistique de cette salle ?" },
+        { text: "Il semble que vous prenez une photo. Voulez-vous que je la classe directement dans le dossier 'À ne jamais rouvrir' ?" },
+        { text: "Rappel amical : toucher les vitrines laisse des traces de doigts, et je n'ai pas de bras pour nettoyer." },
+        { text: "Ne faites pas attention à moi, je suis juste là pour donner l'impression que ce musée a un gros budget numérique." },
+        { text: "Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire." },
+        { text: "Si vous voyez un objet qui ressemble exactement à quelque chose que vous avez chez vous, félicitations : vous êtes officiellement une pièce de musée." },
+        { text: "Pssst. Si quelqu'un vous demande ce que vous avez retenu de cette visite, dites simplement 'C'est très révélateur de notre rapport au temps'. Ça marche à tous les coups." },
+        { text: "Je vous observe depuis tout à l'heure. Vous avez exactement la tête de quelqu'un qui cherche où sont les toilettes." },
+        { text: "Alerte : le niveau de culture générale de cette pièce vient d'augmenter de 0,04% grâce à votre présence." },
+    ];
+
+    // Un message spontané adapté au niveau actuel (null si le niveau n'en veut pas).
+    function spontaneousLine() {
+        const moods = LEVELS[settings.level].moods;
+        if (!moods.length) return null;
+        // On tire d'abord le lot, puis la phrase : les astuces restent fréquentes à tous les niveaux.
+        return pick(IDLE_LINES[pick(moods)]);
+    }
+
     function scheduleNag() {
         clearTimeout(nagTimer);
         nagTimer = setTimeout(() => {
             if (!isClippy()) return;
-            say(pick([
-                { text: "On dirait que vous visitez un musée ! Voulez-vous de l'aide pour visiter le musée ?", priority: P.CHATTER },
-                { text: "Je suis toujours là ! Vous saviez que les souvenirs de 2046 s'effacent ? Moi oui. Je le sais. Tout le temps.", priority: P.CHATTER },
-
-
-                {text:"Besoin d'aide pour faire semblant d'avoir compris le message artistique de cette salle ?",priority: P.CHATTER},
-                {text:"Il semble que vous prenez une photo. Voulez-vous que je la classe directement dans le dossier 'À ne jamais rouvrir' ?",priority: P.CHATTER},
-                {text:"Rappel amical : toucher les vitrines laisse des traces de doigts, et je n'ai pas de bras pour nettoyer.",priority: P.CHATTER},
-                {text: "Ne faites pas attention à moi, je suis juste là pour donner l'impression que ce musée a un gros budget numérique.",priority: P.CHATTER},
-
-                {text:"Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire.",priority: P.CHATTER},
-
-                {text:"Si vous voyez un objet qui ressemble exactement à quelque chose que vous avez chez vous, félicitations : vous êtes officiellement une pièce de musée.",priority: P.CHATTER},
-
-                {text: "Pssst. Si quelqu'un vous demande ce que vous avez retenu de cette visite, dites simplement 'C'est très révélateur de notre rapport au temps'. Ça marche à tous les coups.",priority: P.CHATTER},
-
-                {text:"Je vous observe depuis tout à l'heure. Vous avez exactement la tête de quelqu'un qui cherche où sont les toilettes.",priority: P.CHATTER},
-
-                {text:"Alerte : le niveau de culture générale de cette pièce vient d'augmenter de 0,04% grâce à votre présence.",priority: P.CHATTER},
-
-            ]));
+            say({ ...pick(CLIPPY_LINES), priority: P.CHATTER });
         }, CLIPPY_NAG_MS);
     }
-
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
     // ---------------------------------------------------------------------------
     // Contrôles utilisateur
@@ -276,6 +321,7 @@
         saveSettings();
         render();
         clearTimeout(nagTimer);
+        resetIdle(); // le délai d'inactivité dépend du niveau
         if (isClippy()) {
             say({ text: "MODE CLIPPY ACTIVÉ ! Je vais enfin pouvoir vous aider. Beaucoup. Tout le temps.", priority: P.CRITICAL, mood: "happy", force: true });
         }
@@ -393,25 +439,25 @@
         say({ text: "Raté… Le pari prudent gagne 3 fois sur 4, si vous voulez limiter les pertes.", priority: P.CONTEXT, mood: "worried" });
     });
 
-    // 5) Inactivité prolongée
+    // 5) Inactivité prolongée : un message varié, adapté au niveau
+    //    Discrète : astuces seulement, après 4 × IDLE_MS
+    //    Normale  : astuces + humour, après 2 × IDLE_MS
+    //    Bavarde  : astuces + humour + bavardage, après IDLE_MS
+    //    Clippy   : pareil que Bavarde, plus ses relances insistantes (scheduleNag)
     let idleTimer = null;
     function resetIdle() {
-        clearTimeout(idleTimer);
         if (root.dataset.mood === "sleepy") setMood("idle");
+        scheduleIdle();
+    }
+    function scheduleIdle() {
+        clearTimeout(idleTimer);
+        const factor = LEVELS[settings.level].idleFactor;
+        if (!Number.isFinite(factor)) return; // Muette
         idleTimer = setTimeout(() => {
-            setMood("sleepy");
-            say({
-                text: "Toujours là ? Astuce : « Téléportation Aléatoire » vous dépose devant une borne au hasard.",
-                priority: P.HELP, mood: "sleepy",
-                //actions: [{ label: "Me téléporter", run: () => click("btn-random") }]
-
-            },
-                {text : " Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire.",priority: P.HELP},
-                {text : "Vous avez l'air pensif. Dois-je lancer une recherche sur 'Pourquoi le temps passe-t-il aussi vite' ?",priority: P.HELP},
-                { text: "Vous n'avez rien fait depuis 3 secondes. Tout va bien ?", priority: P.HELP },
-                {text : "Il semble que vous soyez debout depuis un moment. Avez-vous pensé à reposer vos jambes ? Non ? Très bien, je note.",priority: P.HELP}
-                );
-        }, IDLE_MS);
+            const line = spontaneousLine();
+            if (line) say({ ...line, priority: P.HELP, mood: "sleepy", spontaneous: true });
+            scheduleIdle(); // s'il reste inactif, Mnémo reparlera au prochain délai
+        }, IDLE_MS * factor);
     }
     ["keydown", "pointerdown", "pointermove", "wheel"].forEach((evt) =>
         window.addEventListener(evt, resetIdle, { passive: true })
