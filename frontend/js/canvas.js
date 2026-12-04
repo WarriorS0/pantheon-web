@@ -188,7 +188,6 @@ let activeBooth = null;
 const gacha = {
   id: "gacha-01",
   name: "Gacha",
-  floorId: 0,
   x: 10 * TILE,
   y: 12 * TILE,
   lastResponse: null
@@ -327,8 +326,10 @@ function readSessionIdFromCookie() {
   return null;
 }
 
+const TCG_API_BASE = "http://canalstream.ddns.net:8081/api/v1/tcg";
+
 async function interactWithGacha() {
-  if (currentFloor().id !== gacha.floorId || !isNearGacha) return;
+  if (!isNearGacha) return;
 
   try {
     const sessionId = getSessionId();
@@ -337,7 +338,7 @@ async function interactWithGacha() {
       console.log(gachaMessage);
       return;
     }
-    const period = encodeURIComponent(gacha.floorId);
+    const period = encodeURIComponent(currentFloorIdx);
     const res = await fetch(`./api/v1/tcg/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
@@ -350,7 +351,6 @@ async function interactWithGacha() {
 }
 
 function drawGacha() {
-  if (currentFloor().id !== gacha.floorId) return;
 
   const bx = gacha.x;
   const by = gacha.y;
@@ -557,7 +557,6 @@ setInterval(() => {
     checkStairs();
 
     isNearGacha =
-      currentFloor().id === gacha.floorId &&
       Math.hypot(player.x - gacha.x, player.y - gacha.y) < 42;
 
     const near = currentFloor().booths.find((b) => Math.hypot(player.x - b.x, player.y - b.y) < 42);
