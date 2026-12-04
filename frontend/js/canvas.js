@@ -141,10 +141,10 @@ function buildBoothsForFloor(floorObj, cards) {
   }
 
   return spots.map((pos, idx) => {
-    const card = cards[idx] || null;
+    const card = cards.length > 0 ? cards[idx % cards.length] : null;
     const isFuture = floorObj.id === 2;
     return {
-      id: card ? `card-${card.id}` : `booth-${floorObj.id}-${idx}`,
+      id: card ? `card-${card.id}-${idx}` : `booth-${floorObj.id}-${idx}`,
       x: pos.x,
       y: pos.y,
       year: card ? card.name : `OBJ ${idx + 1}`,
@@ -160,9 +160,10 @@ function buildBoothsForFloor(floorObj, cards) {
 
 function populateBoothsFromCards(cards) {
   FLOORS.forEach((fl) => {
-    // period 1 -> étage 0, period 2 -> étage 1, period 3 -> étage 2 (fallback sur toutes les cartes si vide)
-    const matchingPeriod = cards.filter((c) => Number(c.period) === fl.id + 1);
-    const pool = matchingPeriod.length > 0 ? matchingPeriod : cards;
+    const targetPeriod = fl.id + 1;
+    const inPeriod = cards.filter((c) => Number(c.period) === targetPeriod);
+    const others = cards.filter((c) => Number(c.period) !== targetPeriod);
+    const pool = [...inPeriod, ...others];
     fl.booths = buildBoothsForFloor(fl, pool);
   });
 }
@@ -402,6 +403,7 @@ function drawPlayer() {
 function renderCanvas() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const fl = currentFloor();
+  const modalOpen = Boolean(window.cardInspector?.isOpen());
 
   for (let r = 0; r < fl.tiles.length; r++) {
     for (let c = 0; c < fl.tiles[r].length; c++) {
@@ -431,14 +433,17 @@ function renderCanvas() {
         ctx.fillStyle = "#261b29";
         ctx.fillRect(tx, ty, TILE, TILE);
       } else if (cell === 3 || cell === 4) {
-        ctx.fillStyle = cell === 3 ? "#1e3a5f" : "#3b2f1b";
+        ctx.fillStyle = cell === 3 ? "#1b2e46" : "#2d2418";
         ctx.fillRect(tx, ty, TILE, TILE);
-        ctx.strokeStyle = cell === 3 ? "#60a5fa" : "#f59e0b";
-        ctx.strokeRect(tx + 2, ty + 2, TILE - 4, TILE - 4);
-        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = cell === 3 ? "rgba(96, 165, 250, 0.55)" : "rgba(245, 158, 11, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(tx + 3, ty + 3, TILE - 6, TILE - 6);
+        ctx.fillStyle = cell === 3 ? "#93c5fd" : "#fcd34d";
         ctx.font = "bold 11px monospace";
         ctx.textAlign = "center";
-        ctx.fillText(cell === 3 ? "▲" : "▼", tx + TILE / 2, ty + 20);
+        ctx.textBaseline = "middle";
+        ctx.fillText(cell === 3 ? "▲" : "▼", tx + TILE / 2, ty + TILE / 2 + 0.5);
+        ctx.textBaseline = "alphabetic";
       } else {
         ctx.fillStyle = (r + c) % 2 === 0 ? "#121720" : "#151b26";
         ctx.fillRect(tx, ty, TILE, TILE);
@@ -457,6 +462,12 @@ function renderCanvas() {
     ctx.font = "bold 10px monospace";
     ctx.textAlign = "center";
     ctx.fillText(b.year, b.x + TILE / 2, b.y - 4);
+
+    if (isNear && !modalOpen) {
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText("[ESPACE]", b.x + TILE / 2, b.y - 16);
+    }
   });
   drawGacha();
   drawPlayer();
@@ -509,7 +520,9 @@ document.getElementById("btn-random")?.addEventListener("click", () => {
 setInterval(() => {
   updateTransition();
 
-  if (!transition.active) {
+  const modalOpen = Boolean(window.cardInspector?.isOpen());
+
+  if (!transition.active && !modalOpen) {
     let ix = 0;
     let iy = 0;
     if (pressed["arrowleft"] || pressed["q"] || pressed["a"]) ix -= 1;
@@ -563,6 +576,8 @@ setInterval(() => {
     if (near && near !== activeBooth) {
       activeBooth = near;
       if (typeof syncExhibitUI === "function") syncExhibitUI(near);
+    } else if (!near && activeBooth) {
+      activeBooth = null;
     }
   }
 
