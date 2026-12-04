@@ -27,21 +27,49 @@
           </a>
         </div>
 
-        <!-- Haut droite : Menu déroulant Informations -->
-        <details class="info-dropdown">
-          <summary class="btn-nav">Informations ▾</summary>
-          <div class="dropdown-content">
-            <p>
-              <strong>Le projet :</strong> Explorez 40 ans d'inventions, de 2006
-              à 2046.
-            </p>
-            <p>
-              <strong>Le jeu :</strong> Déplacez votre personnage et collectez
-              des cartes d'innovations
-            </p>
-            <p><strong>Équipe :</strong> CaffeineOverflow !</p>
+  <!-- CONTENU PRINCIPAL -->
+  <main class="hero">
+    <div class="lift lift-left" aria-hidden="true"></div>
+    <div class="lift lift-right" aria-hidden="true"></div>
+    <h1>Musée de l'Innovation</h1>
+    <p class="subtitle">Passé, présent et futur des découvertes et inventions — 2006 à 2046</p>
+
+    <!-- Les 3 étages du musée -->
+    <section class="wings">
+      <div class="wing-card">
+        <span class="year">2006</span>
+        <h2>Etage Passé</h2>
+        <p>Les révolutions numériques et scientifiques fondatrices.</p>
+      </div>
+      <div class="wing-card">
+        <span class="year">2026</span>
+        <h2>Etage Présent</h2>
+        <p>Les technologies actuelles qui transforment notre quotidien.</p>
+      </div>
+      <div class="wing-card">
+        <span class="year">2046</span>
+        <h2>Etage Futur</h2>
+        <p>Les super inventions et innovations de demain !</p>
+      </div>
+    </section>
+
+    <div class="moving-platform" aria-hidden="true"></div>
+
+    <!-- Zone centrale basse : Bouton Lancer + Commandes -->
+    <section class="launch-zone">
+      <a href="game.html" class="btn-play">
+        <span class="btn-play-icon" aria-hidden="true">▶</span>
+        <span>Rentrer dans le musée</span>
+      </a>
+
+      <div class="controls-box">
+        <div class="control-group">
+          <div class="keys-zqsd">
+            <kbd>Z</kbd>
+            <div class="keys-row">
+              <kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>
+            </div>
           </div>
-        </details>
       </div>
     </header>
 
