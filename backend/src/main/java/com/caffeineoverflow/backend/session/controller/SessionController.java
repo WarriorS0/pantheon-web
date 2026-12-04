@@ -16,6 +16,11 @@ public class SessionController {
         this.sessionService = sessionService;
     }
 
+    @GetMapping("/ok")
+    public ResponseEntity<?> healthCheck() {
+        return ResponseEntity.ok("OK");
+    }
+
     @GetMapping("/create-session")
     public ResponseEntity<Session> createSession() {
         Session created = sessionService.createSession();
