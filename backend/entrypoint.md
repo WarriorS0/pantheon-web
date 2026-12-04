@@ -102,3 +102,32 @@ Parameters:
     hit_points_opponent: <value:int>
 }
 ```
+
+`GET ./api/v1/tcg/draw?sessionId={id}&period={value}`
+
+```
+Parameters:
+    sessionId:int (mandatory)
+    period:int (mandatory)
+    
+(Side effect: Adds the draw card in the session inventory)
+```
+
+```
+{
+    id: <id:int>
+    name: <name:string>
+    attack: <value:int>
+    hit_points: <value:int>
+    rarity: <value:int>
+    exclusive: <value:boolean>
+    period: <value:int>
+    image_url: <url:URL>
+    description: <description:string>
+}
+
+HTTP Code = 
+403 if given session doesn't exist
+400 if given period is invalid
+409 if no more card available to draw for the specified session
+```

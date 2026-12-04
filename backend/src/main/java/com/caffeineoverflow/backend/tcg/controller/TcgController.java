@@ -97,4 +97,13 @@ public class TcgController {
 
         return new FiltersResponse(rarities, exclusives, periods);
     }
+
+    @GetMapping("/draw")
+    public ResponseEntity<Card> drawCard(
+            @RequestParam(name = "sessionId") int sessionId,
+            @RequestParam(name = "period") int period
+    ) {
+        Card drawnCard = tcgService.drawCard(sessionId, period);
+        return ResponseEntity.ok(drawnCard);
+    }
 }
