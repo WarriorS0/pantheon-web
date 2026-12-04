@@ -5,6 +5,13 @@ spring:
   application:
     name: backend
 
+  ssl:
+    bundle:
+      pem:
+        web-cert:
+          keystore:
+            certificate: "file:/etc/letsencrypt/live/canalstream.ddns.net/fullchain.pem"
+            private-key: "file:/etc/letsencrypt/live/canalstream.ddns.net/privkey.pem"
   datasource:
     # File created next to the working directory on first launch.
     # foreign_keys=on: SQLite ignores FOREIGN KEY constraints unless enabled per connection.
