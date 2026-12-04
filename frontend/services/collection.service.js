@@ -1,9 +1,17 @@
 (() => {
   "use strict";
 
-  const API_BASE = "/api/v1/tcg";
-  // Passe à true pour forcer l'utilisation des mocks sans appel réseau.
-  const USE_MOCK = false;
+  const TCG_ENDPOINT_PREFIX = "/api/v1/tcg";
+  const DEFAULT_API_URL = "http://localhost:8081";
+
+  function getApiBase() {
+    const baseUrl = (window.ENV?.API_URL || DEFAULT_API_URL).replace(/\/+$/, "");
+    return `${baseUrl}${TCG_ENDPOINT_PREFIX}`;
+  }
+
+  function isMockForced() {
+    return Boolean(window.ENV?.USE_MOCK);
+  }
 
   function getMockProvider() {
     return window.CollectionMock ?? null;
@@ -25,11 +33,11 @@
    * ou si le backend est indisponible / renvoie une erreur.
    */
   async function fetchJsonWithFallback(path, fallbackFactory) {
-    if (USE_MOCK) {
+    if (isMockForced()) {
       return fallbackFactory();
     }
     try {
-      const response = await fetch(`${API_BASE}${path}`, {
+      const response = await fetch(`${getApiBase()}${path}`, {
         headers: { Accept: "application/json" },
       });
       if (!response.ok) {
