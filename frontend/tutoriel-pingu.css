@@ -1,0 +1,214 @@
+/* Pingu tutorial page. Base styles (colors, header, nav buttons) come from accueil.css. */
+
+.tuto {
+  width: min(960px, 100% - 2rem);
+  margin: 1rem auto 4rem;
+}
+
+.tuto-intro {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.tuto-intro h1 {
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tuto-intro p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.tuto-portrait {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.tuto-section {
+  margin-top: 3rem;
+}
+.tuto-section h2 {
+  margin-bottom: 0.75rem;
+  color: var(--accent);
+  font-size: 1.3rem;
+}
+.tuto-section p {
+  line-height: 1.6;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0 0.35em;
+  font-family: monospace;
+  font-size: 0.9em;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-color: var(--accent);
+  border-radius: 3px;
+}
+code {
+  font-family: monospace;
+  color: var(--accent-hover);
+}
+
+.tuto-keys {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+}
+
+.tuto-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+.tuto-btn {
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tuto-btn:hover {
+  border-color: var(--accent);
+}
+.tuto-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.tuto-btn-primary {
+  color: #0b0e14;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tuto-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.tuto-readout {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.85rem;
+}
+.tuto-readout dt {
+  color: var(--muted);
+}
+.tuto-readout dd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A course is an open area: no background or top border, so it is not a
+   platform itself. Only its ledges and its floor are. */
+.tuto-course {
+  position: relative;
+  margin: 1.5rem 0;
+}
+.tuto-ledge {
+  position: absolute;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+.tuto-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  background: var(--border);
+  border-radius: 3px;
+}
+
+/* The targets hang about 110 px above the floor: a jump reaches them. */
+.tuto-target-zone {
+  height: 300px;
+}
+.tuto-target {
+  position: absolute;
+  left: 6%;
+  bottom: 110px;
+}
+.tuto-target-check {
+  left: 42%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.tuto-target-off {
+  left: 68%;
+}
+.tuto-status {
+  min-height: 1.6em;
+  color: var(--muted);
+}
+
+.tuto-clip {
+  position: relative;
+  width: min(100%, 22rem);
+  height: 110px;
+  overflow: hidden;
+  border: 2px dashed var(--border);
+  border-top-color: transparent;
+  border-radius: 6px;
+}
+.tuto-clip-bar {
+  position: absolute;
+  left: 45%;
+  top: 55px;
+  width: 30rem;
+  height: 14px;
+  background: #f59e0b;
+  border-radius: 3px;
+}
+
+.tuto-mover {
+  width: 10rem;
+  height: 14px;
+  margin: 1.5rem 0 2.5rem;
+  background: #f59e0b;
+  border-radius: 3px;
+  animation: tuto-mover 4s ease-in-out infinite alternate;
+}
+@keyframes tuto-mover {
+  to {
+    transform: translateX(min(24rem, 50vw));
+  }
+}
+
+.tuto-ignored {
+  max-width: 26rem;
+  padding: 0.75rem 1rem;
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px dashed #ef4444;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuto-mover {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .tuto-intro {
+    flex-direction: column;
+    text-align: center;
+  }
+}
