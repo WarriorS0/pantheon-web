@@ -29,11 +29,6 @@ public class TcgController {
         this.tcgService = tcgService;
     }
 
-    @GetMapping("/ok")
-    public ResponseEntity<?> healthCheck() {
-        return ResponseEntity.ok("OK");
-    }
-
     /** GET /api/v1/tcg/card -> { "card_list": [ ... ] } */
     @GetMapping("/card")
     public Map<String, Object> getAllCards(
