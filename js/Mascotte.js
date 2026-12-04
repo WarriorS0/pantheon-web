@@ -29,15 +29,15 @@
         { name: "Discrète", minPriority: 3, cooldownMs: 20000 },
         { name: "Normale",  minPriority: 2, cooldownMs: 8000 },
         { name: "Bavarde",  minPriority: 1, cooldownMs: 3000 },
-        { name: "Clippy",   minPriority: 0, cooldownMs: 0 },
+        { name: "Clippy",   minPriority: 0, cooldownMs: 30 },
     ];
 
     // Priorités des messages
     const P = { CHATTER: 0, CONTEXT: 1, HELP: 2, CRITICAL: 3 };
 
     const IDLE_MS = 3000;           // inactivité avant intervention
-    const BUBBLE_MS = 900;          // durée d'affichage d'une bulle (hors action)
-    const CLIPPY_NAG_MS = 150;    // en mode Clippy, il revient insister
+    const BUBBLE_MS = 4500;          // durée d'affichage d'une bulle (hors action)
+    const CLIPPY_NAG_MS = 5650;    // en mode Clippy, il revient insister
 
     const defaults = { level: 2, muted: false };
 
@@ -216,7 +216,23 @@
             say(pick([
                 { text: "On dirait que vous visitez un musée ! Voulez-vous de l'aide pour visiter le musée ?", priority: P.CHATTER },
                 { text: "Je suis toujours là ! Vous saviez que les souvenirs de 2046 s'effacent ? Moi oui. Je le sais. Tout le temps.", priority: P.CHATTER },
-                { text: "Vous n'avez rien fait depuis 3 secondes. Tout va bien ?", priority: P.CHATTER },
+
+
+                {text:"Besoin d'aide pour faire semblant d'avoir compris le message artistique de cette salle ?",priority: P.CHATTER},
+                {text:"Il semble que vous prenez une photo. Voulez-vous que je la classe directement dans le dossier 'À ne jamais rouvrir' ?",priority: P.CHATTER},
+                {text:"Rappel amical : toucher les vitrines laisse des traces de doigts, et je n'ai pas de bras pour nettoyer.",priority: P.CHATTER},
+                {text: "Ne faites pas attention à moi, je suis juste là pour donner l'impression que ce musée a un gros budget numérique.",priority: P.CHATTER},
+
+                {text:"Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire.",priority: P.CHATTER},
+
+                {text:"Si vous voyez un objet qui ressemble exactement à quelque chose que vous avez chez vous, félicitations : vous êtes officiellement une pièce de musée.",priority: P.CHATTER},
+
+                {text: "Pssst. Si quelqu'un vous demande ce que vous avez retenu de cette visite, dites simplement 'C'est très révélateur de notre rapport au temps'. Ça marche à tous les coups.",priority: P.CHATTER},
+
+                {text:"Je vous observe depuis tout à l'heure. Vous avez exactement la tête de quelqu'un qui cherche où sont les toilettes.",priority: P.CHATTER},
+
+                {text:"Alerte : le niveau de culture générale de cette pièce vient d'augmenter de 0,04% grâce à votre présence.",priority: P.CHATTER},
+
             ]));
         }, CLIPPY_NAG_MS);
     }
@@ -387,8 +403,14 @@
             say({
                 text: "Toujours là ? Astuce : « Téléportation Aléatoire » vous dépose devant une borne au hasard.",
                 priority: P.HELP, mood: "sleepy",
-                actions: [{ label: "Me téléporter", run: () => click("btn-random") }],
-            });
+                //actions: [{ label: "Me téléporter", run: () => click("btn-random") }]
+
+            },
+                {text : " Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire.",priority: P.HELP},
+                {text : "Vous avez l'air pensif. Dois-je lancer une recherche sur 'Pourquoi le temps passe-t-il aussi vite' ?",priority: P.HELP},
+                { text: "Vous n'avez rien fait depuis 3 secondes. Tout va bien ?", priority: P.HELP },
+                {text : "Il semble que vous soyez debout depuis un moment. Avez-vous pensé à reposer vos jambes ? Non ? Très bien, je note.",priority: P.HELP}
+                );
         }, IDLE_MS);
     }
     ["keydown", "pointerdown", "pointermove", "wheel"].forEach((evt) =>
