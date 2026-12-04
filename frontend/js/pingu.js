@@ -121,11 +121,12 @@ panicFps: 24,
 toggleKey: "p",
  };
 
- const STEP = 1 / 120; // fixed physics timestep
- const MAX_FRAME = 0.1; // clamp long frames (tab switch, hiccups)
+const STEP = 1 / 120; // fixed physics timestep
+const MAX_FRAME = 0.1; // clamp long frames (tab switch, hiccups)
 const WALK_THRESHOLD = 20; // px/s under which Pingu is considered idle
 const EPS = 0.5; // landing tolerance (px)
 const DROP_PX = 2; // push below the ledge when dropping through
+const JUMP_SOUND = Audio('frontend/sounds/jump.mp3');
 
 const KEY_LEFT = 1,
 KEY_RIGHT = 2,
@@ -901,7 +902,8 @@ function step(dt) {
   else if (coyote > 0) coyote -= dt;
   if (buffer > 0 && coyote > 0) {
     vy = -cfg.jumpSpeed;
-    emit("pingu:jump");
+    //emit("pingu:jump");
+    JUMP_SOUND.play();
     grounded = false;
     groundEl = null;
     crouching = false;

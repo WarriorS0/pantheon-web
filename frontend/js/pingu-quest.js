@@ -54,9 +54,9 @@
   // Where the fish hide: [page, number of fish], in the order of FISH.
   const PAGES = [
     ["accueil", 3],
-    ["jeu", 3],
+    ["jeu", 1],
     ["tutoriel", 3],
-    ["collection", 1],
+    ["collection", 3],
   ];
 
   const STORAGE_KEY = "pingu-quest";
@@ -68,6 +68,7 @@
   const HURT_COOLDOWN = 1.5; // s of invulnerability after a can
   const KNOCKBACK_X = 380;
   const KNOCKBACK_Y = -480;
+  const BEAR_KNOCKBACK_Y = -720; // high enough to fly over the bear
   const BUBBLE_TIME = 2.2; // s
   const MIN_LEDGE = 48; // px: narrower platforms get no item
   const MIN_TOP = 60; // px: nothing hides in the very top band of the page
@@ -182,6 +183,9 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pq-sound";
+    // Pingu must not toggle the sound by bumping it, nor stand on it.
+    button.setAttribute("data-pingu-action", "none");
+    button.setAttribute("data-pingu", "ignore");
     const render = () => {
       const state = SOUND_STATES[soundState];
       button.title = state.label;
@@ -413,18 +417,11 @@
     }
   }
 
-  function hurt(can, p, now) {
+  // Pingu gets hurt: pushed away in direction dir (-1 or 1), loses a fish.
+  function hurt(dir, p, now, jump) {
     lastHurt = now;
     play("can");
-    window.Pingu.impulse((p.x >= can.x ? 1 : -1) * KNOCKBACK_X, KNOCKBACK_Y);
-    if (can.el.animate && !reducedMotion) {
-      can.el.animate(
-        [{ translate: "0 0" }, { translate: "0 -6px" }, { translate: "0 0" }],
-        {
-          duration: 200,
-        },
-      );
-    }
+    window.Pingu.impulse(dir * KNOCKBACK_X, jump);
     if (collected.size === 0 || collected.size >= TOTAL) {
       say("Aïe !", true);
       return;
@@ -464,7 +461,21 @@
         )
           continue;
         if (item.kind === "fish") collect(item);
-        else if (now - lastHurt > HURT_COOLDOWN) hurt(item, p, now);
+        else if (now - lastHurt > HURT_COOLDOWN) {
+          hurt(p.x >= item.x ? 1 : -1, p, now, KNOCKBACK_Y);
+          if (item.el.animate && !reducedMotion) {
+            item.el.animate(
+              [
+                { translate: "0 0" },
+                { translate: "0 -6px" },
+                { translate: "0 0" },
+              ],
+              {
+                duration: 200,
+              },
+            );
+          }
+        }
       }
     }
 
@@ -516,6 +527,23 @@
     const from = bearDir === 1 ? -bearWidth : vw;
     const to = bearDir === 1 ? vw : -bearWidth;
     const bx = from + (to - from) * t;
+
+    // The bear hurts Pingu when they touch (screen coordinates: the bear
+    // walks along the bottom of the window). Pingu is thrown over its back.
+    const p = window.Pingu.position();
+    const px = p.x - window.scrollX,
+      feet = p.y - window.scrollY,
+      vh = window.innerHeight;
+    if (
+      !p.dragging &&
+      now - lastHurt > HURT_COOLDOWN &&
+      px > bx + bearWidth * 0.15 &&
+      px < bx + bearWidth * 0.85 &&
+      feet > vh - BEAR_HEIGHT * 0.8 &&
+      feet - p.height < vh
+    ) {
+      hurt(-bearDir, p, now, BEAR_KNOCKBACK_Y);
+    }
     // Walking: a slight left-right tilt, and a small bounce on each step.
     const step = reducedMotion ? 0 : Math.sin(now * 7);
     const flip = bearDir === 1 ? " scaleX(-1)" : "";
