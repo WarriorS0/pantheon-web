@@ -21,56 +21,43 @@ const tokenCount = document.getElementById("token-count");
 const casinoLog = document.getElementById("casino-log");
 
 
-const SESSION_COOKIE_NAME = "tcg_session_id";
-
-function setSessionCookie(id, days = 7) {
-  const maxAge = days * 24 * 60 * 60;
-  document.cookie = `${encodeURIComponent(SESSION_COOKIE_NAME)}=${encodeURIComponent(String(id))}; path=/; max-age=${maxAge}; SameSite=Lax`;
-}
-
-function getSessionId() {
-  const target = `${encodeURIComponent(SESSION_COOKIE_NAME)}=`;
-  for (const part of document.cookie.split("; ")) {
-    if (part.startsWith(target)) {
-      const val = decodeURIComponent(part.slice(target.length));
-      return val !== "" ? val : null;
-    }
-  }
-  return null;
-}
+const museumCanvas = document.getElementById("museum-canvas");
 
 async function createAndStoreSessionId() {
-  const res = await fetch("./api/v1/create-session", {
-    method: "GET",
-    headers: { Accept: "application/json" }
-  });
+  const res = await fetch("./api/v1/create-session", 
+    { method: "GET" }); // ajuste la méthode selon ton API (GET ou POST)
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
   const data = await res.json();
-  if (data.id === undefined || data.id === null) {
-    throw new Error("Réponse invalide : 'id' manquant");
-  }
-
-  const sessionId = String(data.id);
-  setSessionCookie(sessionId);
-  return sessionId;
+  const id = String(data.id);
+  console.log("Session créée :", id);
+  sessionStorage.setItem("tcg_session_id", id);
+  return id;
 }
 
-window.getSessionId = getSessionId;
+function getSessionId() {
+  return sessionStorage.getItem("tcg_session_id");
+}
+
 window.createAndStoreSessionId = createAndStoreSessionId;
+window.getSessionId = getSessionId;
 
-
-if (btnStart && titleScreen) {
-  btnStart.addEventListener("click", async () => {
-    titleScreen.classList.add("is-hidden");
-    try {
-    const id = await createAndStoreSessionId();
-    console.log("Session créée (id) :", id);
-
-  } catch (error) {
-    console.error('Erreur :', error);
+if (museumCanvas) {
+  try {
+    sessionStorage.setItem(GAME_STARTED_KEY, "true");
+  } catch (_err) {
+    // Stockage de session indisponible (navigation privée / restreinte)
   }
-  });
+
+  (async () => {
+    try {
+      if (!getSessionId()) {
+        await createAndStoreSessionId();
+      }
+    } catch (error) {
+      console.error("Erreur création session au lancement du jeu :", error);
+    }
+  })();
 }
 
 function syncExhibitUI(booth) {

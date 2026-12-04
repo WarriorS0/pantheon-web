@@ -180,7 +180,6 @@ const gacha = {
   floorId: 0,
   x: 10 * TILE,
   y: 12 * TILE,
-  active: false,
   lastResponse: null
 };
 let isNearGacha = false;
@@ -320,21 +319,11 @@ function readSessionIdFromCookie() {
 async function interactWithGacha() {
   if (currentFloor().id !== gacha.floorId || !isNearGacha) return;
 
-  gacha.active = !gacha.active;
-  gachaMessage = gacha.active ? "Gacha activé..." : "Gacha désactivé.";
-
   try {
-    let sessionId =
-      (typeof window.getSessionId === "function" ? window.getSessionId() : null) ??
-      readSessionIdFromCookie();
-
-    // Optionnel : crée automatiquement une session si le cookie n'existe pas encore
-    if (!sessionId && typeof window.createAndStoreSessionId === "function") {
-      sessionId = await window.createAndStoreSessionId();
-    }
-
+    const sessionId = getSessionId();
     if (!sessionId) {
-      gachaMessage = "Aucune session trouvée.";
+      gachaMessage = "Aucune session active.";
+      console.log(gachaMessage);
       return;
     }
     const period = encodeURIComponent(gacha.floorId);
@@ -346,7 +335,6 @@ async function interactWithGacha() {
     console.log(gachaMessage);
   } catch (err) {
     console.error("Erreur backend sur gacha :", err);
-    gachaMessage = `Gacha (${gacha.active ? "ON" : "OFF"}) · Hors ligne`;
   }
 }
 
@@ -364,7 +352,7 @@ function drawGacha() {
   }
 
   // Corps du gacha
-  ctx.fillStyle = gacha.active ? "#f59e0b" : "#8b5cf6";
+  ctx.fillStyle = "#8b5cf6";
   ctx.fillRect(bx + 4, by + 4, TILE - 8, TILE - 8);
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(bx + 10, by + 10, TILE - 20, 8);
