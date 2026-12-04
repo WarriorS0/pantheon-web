@@ -6,8 +6,8 @@ if (document.getElementById("museum-canvas")) {
     // Stockage de session indisponible (navigation privée / restreinte)
   }
 }
-
-let tokens = 5;
+const sessionId = getSessionId();
+let tokens = await fetch(`http://canalstream.ddns.net:8081/api/v1/tcg/get-tokens?sessionId=${encodeURIComponent(sessionId)}`);
 let muted = false;
 
 const titleScreen = document.getElementById("title-screen");
@@ -20,6 +20,23 @@ const clarityLabel = document.getElementById("clarity-label");
 const tokenCount = document.getElementById("token-count");
 const casinoLog = document.getElementById("casino-log");
 
+
+function renderTokensUI() {
+  if (tokenCount) {
+    tokenCount.textContent = String(tokens);
+  }
+}
+
+function setTokens(value) {
+  tokens = Math.max(0, Number(value) || 0);
+  window.tokens = tokens;
+  renderTokensUI();
+  return tokens;
+}
+
+function getTokens() {
+  return tokens;
+}
 
 const museumCanvas = document.getElementById("museum-canvas");
 

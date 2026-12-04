@@ -189,7 +189,7 @@ let activeBooth = null;
 const gacha = {
   id: "gacha-01",
   name: "Gacha",
-  x: 10 * TILE,
+  x: 20 * TILE,
   y: 12 * TILE,
   lastResponse: null
 };
@@ -327,10 +327,10 @@ function readSessionIdFromCookie() {
   return null;
 }
 
-const TCG_API_BASE = "http://canalstream.ddns.net:8081/api/v1";
+const TCG_API_BASE = "http://canalstream.ddns.net:8081/api/v1/tcg";
 
 async function interactWithGacha() {
-  if (!isNearGacha) return;
+  if (!isNearGacha || tokens===0) return;
 
   try {
     const sessionId = getSessionId();
@@ -340,10 +340,28 @@ async function interactWithGacha() {
       return;
     }
     const period = encodeURIComponent(currentFloorIdx+1);
-    const res = await fetch(`{TCG_API_BASE}/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
+    const res = await fetch(`${TCG_API_BASE}/draw?sessionId=${encodeURIComponent(sessionId)}&period=${period}`);
+
+    if (res.status === 403) {
+      let detail = "";
+      try {
+        const errBody = await res.json();
+        detail = errBody.message ?? errBody.error ?? "";
+      } catch (_) {
+        // Réponse 403 non-JSON : on ignore et on garde le message par défaut
+      }
+      gachaMessage = detail
+        ? `Tirage refusé : Pas assez de token.`
+        : "Tirage refusé (403) : Pas assez de token.";
+      console.warn(gachaMessage);
+      return;
+    }
+
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     gacha.lastResponse = data;
+    tokens-=1;
+    if (tokenCount) tokenCount.textContent = String(tokens);
     gachaMessage = `Carte tirée : ${data.name ?? JSON.stringify(data)}`;
     console.log(gachaMessage);
   } catch (err) {

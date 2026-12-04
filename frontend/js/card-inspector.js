@@ -59,7 +59,10 @@
 
     document.body.appendChild(modal);
 
-    modal.addEventListener("click", (e) => {
+    modal.addEventListener("click", async (e) => {
+      const res = await fetch(`http://canalstream.ddns.net:8081/api/v1/tcg/add-token?sessionId={id}&amount=1`);
+      const tok = await fetch(`http://canalstream.ddns.net:8081/api/v1/tcg/get-tokens?sessionId=${encodeURIComponent(sessionId)}`);
+      if (tokenCount) tokenCount.textContent = String(tok);
       if (e.target === modal) closeModal();
     });
     document.getElementById("card-modal-close").addEventListener("click", closeModal);
