@@ -1,23 +1,28 @@
-/*! pingu-quest.js - "Pingu is hungry": a fish hunt on top of pingu.js.
+/*! pingu-quest.js - "Pingu is hungry": a fish hunt across the site, on top of pingu.js.
  *
- * Usage (after pingu.js):
+ * Usage (after pingu.js), on every page of the hunt:
+ *   <script src="js/pingu-quest.js" data-page="accueil" defer></script>
+ * and on the page that shows the progress (and the secret link at the end):
  *   <p id="pingu-quest" aria-live="polite">Pingu is hungry...</p>
- *   <script src="js/pingu-quest.js" data-secret="secret.html" data-bear="img/polar-bear.webp" defer></script>
  *
- * - One fish per texture of the item atlas is hidden on the platforms that
- *   Pingu found on the page. Touching a fish collects it; a counter shows up
- *   above Pingu.
+ * - One fish per texture of the item atlas, spread over the pages listed in
+ *   PAGES. Touching a fish collects it; a counter shows up above Pingu.
  * - Rusty cans hurt Pingu: he is pushed back and loses a fish, which goes back
- *   somewhere on the page.
- * - Once every fish is collected, a link to the secret page (data-secret)
- *   appears in the status element. Progress is kept in localStorage.
- * - Now and then a polar bear walks across the bottom of the screen
- *   (decoration only, no collision).
+ *   somewhere on the current page.
+ * - Items only show (and only count) while the player controls Pingu.
+ * - Once every fish is collected, a link to the secret page appears in the
+ *   status element. Progress is kept in localStorage.
+ * - Now and then a polar bear walks across the bottom of the screen while the
+ *   player controls Pingu (decoration, no collision).
+ * - Sounds, with a 3-state button: all on, jump and flap muted, all muted.
  *
  * Optional attributes on the script tag:
+ *   data-page     page name in PAGES (decides which fish live here)
+ *   data-cans     number of cans on the page (default 2)
  *   data-status   id of the status element (default "pingu-quest")
  *   data-secret   address of the secret page (default "famille-pingu.html")
  *   data-bear     bear picture (default "img/polar-bear.webp"), "none" to disable
+ *   data-sounds   folder of the sounds (default "sounds/")
  */
 (() => {
   "use strict";
@@ -46,11 +51,20 @@
   const CAN_INDEX = ITEMS.names.length - 1;
   const TOTAL = FISH.length;
 
+  // Where the fish hide: [page, number of fish], in the order of FISH.
+  const PAGES = [
+    ["accueil", 3],
+    ["jeu", 3],
+    ["tutoriel", 3],
+    ["collection", 1],
+  ];
+
   const STORAGE_KEY = "pingu-quest";
+  const SOUND_KEY = "pingu-sound";
   const INTERACTIVE =
     "a, button, summary, label, input, select, textarea, [role], [data-pingu-action]";
-  const CAN_COUNT = 3;
   const PICK_RADIUS = 30; // px between Pingu's body center and an item center
+  const ITEM_GAP = 44; // px: min distance between two items
   const HURT_COOLDOWN = 1.5; // s of invulnerability after a can
   const KNOCKBACK_X = 380;
   const KNOCKBACK_Y = -480;
@@ -58,9 +72,10 @@
   const MIN_LEDGE = 48; // px: narrower platforms get no item
   const MIN_TOP = 60; // px: nothing hides in the very top band of the page
   const SAFE_DISTANCE = 140; // px: no can spawns that close to Pingu
-  const BEAR_DELAY = [35, 80]; // s between two bears (random in range)
+  const BEAR_DELAY = [35, 80]; // s of play between two bears (random in range)
   const BEAR_CROSSING = 11; // s to cross the screen
   const BEAR_HEIGHT = 130; // px
+  const VOLUME = 0.5;
 
   const script = document.currentScript;
   const attr = (name, fallback) =>
@@ -68,12 +83,26 @@
   const statusEl = document.getElementById(attr("data-status", "pingu-quest"));
   const secretUrl = attr("data-secret", "famille-pingu.html");
   const bearSrc = attr("data-bear", "img/polar-bear.webp");
+  const soundBase = attr("data-sounds", "sounds/");
+  const canCount = parseInt(attr("data-cans", "2"), 10) || 0;
   const reducedMotion = !!(
     window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 
+  // The fish of this page (all of them when the page is not listed).
+  const pageFish = (() => {
+    const page = attr("data-page", "");
+    let start = 0;
+    for (const [name, count] of PAGES) {
+      if (name === page) return FISH.slice(start, start + count);
+      start += count;
+    }
+    return FISH.slice();
+  })();
+
   const CSS = `
 .pq-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2147483646; pointer-events: none; }
+.pq-layer[hidden] { display: none; }
 .pq-item {
   position: absolute; left: 0; top: 0; width: ${SIZE}px; height: ${SIZE}px;
   background: url(${ITEMS.src}) 0 0 / ${SIZE * ITEMS.names.length}px ${SIZE}px no-repeat;
@@ -94,10 +123,89 @@
   position: fixed; left: 0; bottom: 0; height: ${BEAR_HEIGHT}px; width: auto;
   z-index: 2147483645; pointer-events: none; transform-origin: 50% 100%;
 }
+.pq-sound {
+  position: fixed; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0;
+  color: #17231c; background: #ffffff; border: 2px solid #17231c; border-radius: 10px;
+  box-shadow: 4px 4px 0 #17231c; cursor: pointer;
+}
+.pq-sound:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #17231c; }
+.pq-sound:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; }
+.pq-sound svg { width: 1.4rem; height: 1.4rem; }
 @media (prefers-reduced-motion: reduce) { .pq-fish { animation: none; } }
 `;
 
-  // --- Progress ---------------------------------------------------------------
+  // --- Sounds -------------------------------------------------------------------
+
+  // 0: every sound, 1: jump and flap muted, 2: everything muted.
+  const SOUND_STATES = [
+    {
+      label:
+        "Sons de Pingu : tous activés. Cliquer pour couper le saut et le vol.",
+      icon: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    },
+    {
+      label: "Sons de Pingu : saut et vol coupés. Cliquer pour tout couper.",
+      icon: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+    },
+    {
+      label: "Sons de Pingu : tous coupés. Cliquer pour tout réactiver.",
+      icon: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>',
+    },
+  ];
+  const MOVE_SOUNDS = { jump: 1, flap: 1 };
+  const audio = {};
+  let soundState = 0;
+  try {
+    soundState = Math.min(
+      2,
+      Math.max(0, parseInt(localStorage.getItem(SOUND_KEY), 10) || 0),
+    );
+  } catch {
+    // Storage disabled: sounds on.
+  }
+
+  // Audio files are only downloaded the first time they play.
+  function play(name) {
+    if (soundState === 2 || (soundState === 1 && MOVE_SOUNDS[name])) return;
+    let a = audio[name];
+    if (!a) {
+      a = audio[name] = new Audio(soundBase + name + ".mp3");
+      a.volume = VOLUME;
+    }
+    a.currentTime = 0;
+    const done = a.play();
+    if (done) done.catch(() => {}); // autoplay blocked before any interaction
+  }
+
+  function makeSoundButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pq-sound";
+    const render = () => {
+      const state = SOUND_STATES[soundState];
+      button.title = state.label;
+      button.setAttribute("aria-label", state.label);
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round">' +
+        state.icon +
+        "</svg>";
+    };
+    button.addEventListener("click", () => {
+      soundState = (soundState + 1) % SOUND_STATES.length;
+      try {
+        localStorage.setItem(SOUND_KEY, String(soundState));
+      } catch {
+        // Storage disabled: the choice lasts for this page.
+      }
+      render();
+    });
+    render();
+    document.body.appendChild(button);
+  }
+
+  // --- Progress -------------------------------------------------------------------
 
   function load() {
     try {
@@ -128,11 +236,9 @@
   let layer = null,
     bubble = null,
     bubbleUntil = 0,
-    lastHurt = -1e9;
+    lastHurt = -1e9,
+    active = false;
   let candidates = [];
-  let raf = 0;
-
-  // --- Status line --------------------------------------------------------------
 
   function renderStatus() {
     if (!statusEl) return;
@@ -146,7 +252,9 @@
       statusEl.appendChild(link);
     } else {
       statusEl.textContent =
-        "Pingu a faim. Trouvez tous les poissons ! (" +
+        "Pingu a faim. Trouvez les " +
+        TOTAL +
+        " poissons cachés dans le site ! (" +
         collected.size +
         "/" +
         TOTAL +
@@ -154,7 +262,7 @@
     }
   }
 
-  // --- Placement ------------------------------------------------------------------
+  // --- Placement --------------------------------------------------------------------
 
   // Platforms that can hold an item: wide enough, not at the very top, not
   // fixed, not animated (an item would float while its platform moves) and
@@ -195,6 +303,18 @@
     return true;
   }
 
+  function crowded(item) {
+    for (const other of items) {
+      if (
+        other !== item &&
+        other.anchor &&
+        Math.hypot(other.x - item.x, other.y - item.y) < ITEM_GAP
+      )
+        return true;
+    }
+    return false;
+  }
+
   // Put an item on a platform, away from the others and (for cans) from Pingu.
   function place(item, used) {
     const p = window.Pingu.position();
@@ -202,16 +322,20 @@
     pool.sort((a, b) => (used.has(a.el) ? 1 : 0) - (used.has(b.el) ? 1 : 0));
     for (const c of pool) {
       item.anchor = c.el;
-      item.frac = Math.random();
-      if (!anchorPosition(item)) continue;
-      if (
-        item.kind === "can" &&
-        Math.hypot(item.x - p.x, item.y - p.y) < SAFE_DISTANCE
-      )
-        continue;
-      used.add(c.el);
-      return true;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        item.frac = Math.random();
+        if (!anchorPosition(item)) break;
+        if (
+          item.kind === "can" &&
+          Math.hypot(item.x - p.x, item.y - p.y) < SAFE_DISTANCE
+        )
+          continue;
+        if (crowded(item)) continue;
+        used.add(c.el);
+        return true;
+      }
     }
+    item.anchor = null;
     return false;
   }
 
@@ -227,7 +351,15 @@
     return item;
   }
 
-  // --- Feedback -------------------------------------------------------------------
+  function spawn(kind, name, used) {
+    const item = makeItem(kind, name);
+    if (!place(item, used)) {
+      items.splice(items.indexOf(item), 1);
+      item.el.remove();
+    }
+  }
+
+  // --- Feedback -----------------------------------------------------------------------
 
   function say(text, bad) {
     bubble.textContent = text;
@@ -257,14 +389,11 @@
         { transform: el.style.transform + " scale(1)", opacity: 1 },
         { transform: el.style.transform + " scale(1.8)", opacity: 0 },
       ],
-      {
-        duration: 250,
-        easing: "ease-out",
-      },
+      { duration: 250, easing: "ease-out" },
     ).onfinish = () => el.remove();
   }
 
-  // --- Game rules -----------------------------------------------------------------
+  // --- Game rules -----------------------------------------------------------------------
 
   function collect(item) {
     items.splice(items.indexOf(item), 1);
@@ -272,46 +401,60 @@
     collected.add(item.name);
     save();
     renderStatus();
-    if (collected.size >= TOTAL)
-      say("Tous les poissons ! " + TOTAL + "/" + TOTAL);
-    else say(collected.size + "/" + TOTAL + " poissons récupérés");
+    play("fish");
+    if (collected.size >= TOTAL) {
+      say(
+        statusEl
+          ? "Tous les poissons ! " + TOTAL + "/" + TOTAL
+          : "Tous les poissons ! Retour à l'accueil !",
+      );
+    } else {
+      say(collected.size + "/" + TOTAL + " poissons récupérés");
+    }
   }
 
   function hurt(can, p, now) {
     lastHurt = now;
-    const dir = p.x >= can.x ? 1 : -1;
-    window.Pingu.impulse(dir * KNOCKBACK_X, KNOCKBACK_Y);
+    play("can");
+    window.Pingu.impulse((p.x >= can.x ? 1 : -1) * KNOCKBACK_X, KNOCKBACK_Y);
     if (can.el.animate && !reducedMotion) {
       can.el.animate(
         [{ translate: "0 0" }, { translate: "0 -6px" }, { translate: "0 0" }],
-        { duration: 200 },
+        {
+          duration: 200,
+        },
       );
     }
     if (collected.size === 0 || collected.size >= TOTAL) {
       say("Aïe !", true);
       return;
     }
-    // The lost fish goes back somewhere on the page.
+    // The lost fish goes back somewhere on this page.
     const lost = [...collected][Math.floor(Math.random() * collected.size)];
     collected.delete(lost);
     save();
     renderStatus();
-    const fish = makeItem("fish", lost);
-    if (!place(fish, new Set(items.map((i) => i.anchor)))) {
-      items.pop();
-      fish.el.remove();
-    }
+    spawn("fish", lost, new Set(items.map((i) => i.anchor)));
     say("Aïe ! Un poisson perdu (" + collected.size + "/" + TOTAL + ")", true);
   }
 
+  // Items, collisions and bears only exist while the player controls Pingu.
+  function setActive(on) {
+    active = on;
+    layer.hidden = !on;
+    if (!on && bearEl && bearStart !== 0) endBear(performance.now() / 1000);
+  }
+
   function tick() {
-    raf = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
     const now = performance.now() / 1000;
     const pingu = window.Pingu;
+    if (pingu.controlled !== active) setActive(pingu.controlled);
+    if (!active) return;
+
     const p = pingu.position();
     const cx = p.x,
       cy = p.y - p.height / 2;
-
     if (!p.dragging) {
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
@@ -332,7 +475,7 @@
     bear(now);
   }
 
-  // --- Polar bear (decoration) -------------------------------------------------------
+  // --- Polar bear (decoration) ---------------------------------------------------------
 
   let bearEl = null,
     bearNext = 0,
@@ -345,6 +488,12 @@
       now + BEAR_DELAY[0] + Math.random() * (BEAR_DELAY[1] - BEAR_DELAY[0]);
   }
 
+  function endBear(now) {
+    bearEl.hidden = true;
+    bearStart = 0;
+    scheduleBear(now);
+  }
+
   function bear(now) {
     if (!bearEl) return;
     if (bearStart === 0) {
@@ -355,18 +504,14 @@
         p.x - window.scrollX < document.documentElement.clientWidth / 2
           ? -1
           : 1;
+      bearEl.hidden = false;
       bearWidth = bearEl.offsetWidth || BEAR_HEIGHT;
       bearStart = now;
-      bearEl.hidden = false;
+      play("bear-roar");
       if (bubble.hidden) say("Attention, un ours !", true);
     }
     const t = (now - bearStart) / BEAR_CROSSING;
-    if (t >= 1) {
-      bearEl.hidden = true;
-      bearStart = 0;
-      scheduleBear(now);
-      return;
-    }
+    if (t >= 1) return endBear(now);
     const vw = document.documentElement.clientWidth;
     const from = bearDir === 1 ? -bearWidth : vw;
     const to = bearDir === 1 ? vw : -bearWidth;
@@ -385,7 +530,7 @@
       flip;
   }
 
-  // --- Start ------------------------------------------------------------------------
+  // --- Start ------------------------------------------------------------------------------
 
   function start() {
     const style = document.createElement("style");
@@ -396,6 +541,7 @@
     layer.className = "pq-layer";
     layer.setAttribute("data-pingu", "ignore"); // items are not platforms
     layer.setAttribute("aria-hidden", "true");
+    layer.hidden = true;
     bubble = document.createElement("div");
     bubble.className = "pq-bubble";
     bubble.hidden = true;
@@ -414,23 +560,15 @@
       scheduleBear(performance.now() / 1000);
     }
 
+    // Items are placed while visible (their boxes are needed), then hidden
+    // until the player takes control of Pingu.
+    layer.hidden = false;
     candidates = findCandidates();
     const used = new Set();
-    for (const name of FISH) {
-      if (collected.has(name)) continue;
-      const fish = makeItem("fish", name);
-      if (!place(fish, used)) {
-        items.pop();
-        fish.el.remove();
-      }
-    }
-    for (let i = 0; i < CAN_COUNT; i++) {
-      const can = makeItem("can", "can");
-      if (!place(can, used)) {
-        items.pop();
-        can.el.remove();
-      }
-    }
+    for (const name of pageFish)
+      if (!collected.has(name)) spawn("fish", name, used);
+    for (let i = 0; i < canCount; i++) spawn("can", "can", used);
+    layer.hidden = true;
     renderStatus();
 
     let resizeTimer = 0;
@@ -447,20 +585,33 @@
       },
       { passive: true },
     );
+    window.addEventListener("pingu:jump", () => active && play("jump"));
+    window.addEventListener("pingu:flap", () => active && play("flap"));
 
-    raf = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   }
 
   // Wait for Pingu to be on the page and to have scanned it.
   renderStatus();
+  makeSoundButtonWhenReady();
   const wait = setInterval(() => {
+    const pingu = window.Pingu;
     if (
-      window.Pingu &&
-      window.Pingu.platforms().length > 0 &&
-      window.Pingu.position().width > 0
+      pingu &&
+      pingu.platforms &&
+      pingu.platforms().length > 0 &&
+      pingu.position().width > 0
     ) {
       clearInterval(wait);
       start();
     }
   }, 200);
+
+  function makeSoundButtonWhenReady() {
+    if (document.body) makeSoundButton();
+    else
+      document.addEventListener("DOMContentLoaded", makeSoundButton, {
+        once: true,
+      });
+  }
 })();

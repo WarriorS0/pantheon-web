@@ -36,6 +36,8 @@
  * click events as with a real mouse click. If the click scrolls the page
  * (a "back to top" button, an anchor link), Pingu rides along with the view.
  *
+ * Events dispatched on window: pingu:jump, pingu:flap.
+ *
  * Events dispatched on the element before the click (they bubble):
  *   pingu:bump, pingu:press   detail: { action }. Call preventDefault() to
  *                             cancel the click.
@@ -899,6 +901,7 @@ function step(dt) {
   else if (coyote > 0) coyote -= dt;
   if (buffer > 0 && coyote > 0) {
     vy = -cfg.jumpSpeed;
+    emit("pingu:jump");
     grounded = false;
     groundEl = null;
     crouching = false;
@@ -921,6 +924,7 @@ function step(dt) {
     flapRequest = false;
     if (!grounded && flapsLeft > 0) {
       vy = -cfg.flapSpeed;
+      emit("pingu:flap");
       flapsLeft--;
       flapping = true;
       jumping = false;
@@ -1500,6 +1504,12 @@ function describe(el) {
 }
 
 let noBumpUntil = 0;
+
+// Moves worth a sound or an effect are announced on window
+// ("pingu:jump", "pingu:flap"): the page decides what to do with them.
+function emit(type) {
+  window.dispatchEvent(new CustomEvent(type));
+}
 
 // Reused by position(): games can call it every frame without allocating.
 const where = {
