@@ -50,6 +50,18 @@ function pickTransitionCoffee() {
   }
   lastTransitionCoffeeIdx = idx;
   activeTransitionCoffee = TRANSITION_COFFEES[idx];
+  return activeTransitionCoffee;
+}
+
+function roundRectPath(c, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + rad, y);
+  c.arcTo(x + w, y, x + w, y + h, rad);
+  c.arcTo(x + w, y + h, x, y + h, rad);
+  c.arcTo(x, y + h, x, y, rad);
+  c.arcTo(x, y, x + w, y, rad);
+  c.closePath();
 }
 
 function drawSteamWisp(c, baseX, baseY, phase, alpha, heightScale) {
@@ -205,4 +217,10 @@ function drawCoffeeMachineCanvas(c, x, y, w, h, progress, tick) {
   c.fillText(p >= 1 ? "PRÊT · 100%" : `COULAGE · ${Math.round(p * 100)}%`, cx, 252);
 
   c.restore();
+}
+
+// Dans le navigateur (balise <script> classique), les fonctions ci-dessus sont globales.
+// Avec Node, un bundler ou npm, elles sont exportées au format CommonJS.
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { TRANSITION_COFFEES, pickTransitionCoffee, drawCoffeeMachineCanvas };
 }
