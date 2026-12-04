@@ -25,6 +25,7 @@ public class CardRepository {
             rs.getInt("hit_points"),
             rs.getInt("rarity"),
             rs.getBoolean("exclusive"),
+            rs.getInt("period"),
             rs.getString("image_url"),
             rs.getString("description")
     );
@@ -41,7 +42,7 @@ public class CardRepository {
                 .list();
     }
 
-    public List<Card> findFiltered(Boolean exclusive, Integer rarity) {
+    public List<Card> findFiltered(Boolean exclusive, Integer rarity, Integer period) {
         StringBuilder sql = new StringBuilder("SELECT * FROM cards");
         List<String> conditions = new ArrayList<>();
 
@@ -50,6 +51,9 @@ public class CardRepository {
         }
         if (rarity != null) {
             conditions.add("rarity = :rarity");
+        }
+        if (period != null) {
+            conditions.add("period = :period");
         }
         if (!conditions.isEmpty()) {
             sql.append(" WHERE ").append(String.join(" AND ", conditions));
@@ -63,6 +67,9 @@ public class CardRepository {
         if (rarity != null) {
             stmt = stmt.param("rarity", rarity, Types.INTEGER);
         }
+        if (period != null) {
+            stmt = stmt.param("period", period, Types.INTEGER);
+        }
 
         return stmt.query(CARD_MAPPER).list();
     }
@@ -74,24 +81,56 @@ public class CardRepository {
                 .optional();
     }
 
+    public List<Card> findAvailableForDraw(int sessionId, int period) {
+        return jdbc.sql("""
+                    SELECT c.*
+                    FROM cards c
+                    WHERE c.exclusive = 0
+                      AND c.period = :period
+                      AND c.rarity BETWEEN 1 AND 5
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM session_cards sc
+                          WHERE sc.session_id = :sessionId
+                            AND sc.card_id = c.id
+                      )
+                    ORDER BY c.rarity ASC, c.id ASC
+                    """)
+                .param("sessionId", sessionId)
+                .param("period", period)
+                .query(CARD_MAPPER)
+                .list();
+    }
+
+    public void addCardToSession(int sessionId, int cardId) {
+        jdbc.sql("""
+                    INSERT INTO session_cards (session_id, card_id)
+                    VALUES (:sessionId, :cardId)
+                    """)
+                .param("sessionId", sessionId)
+                .param("cardId", cardId)
+                .update();
+    }
+
     /** Inserts a card and returns it with its generated id. */
     public Card insert(Card card) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.sql("""
-                        INSERT INTO cards (name, attack, hit_points, rarity, exclusive, image_url, description)
-                        VALUES (:name, :attack, :hitPoints, :rarity, :exclusive, :imageUrl, :description)
+                        INSERT INTO cards (name, attack, hit_points, rarity, exclusive, period, image_url, description)
+                        VALUES (:name, :attack, :hitPoints, :rarity, :exclusive, :period, :imageUrl, :description)
                         """)
                 .param("name", card.name())
                 .param("attack", card.attack())
                 .param("hitPoints", card.hitPoints())
                 .param("rarity", card.rarity())
                 .param("exclusive", card.exclusive() ? 1 : 0)
+                .param("period", card.period())
                 .param("imageUrl", card.imageUrl())
                 .param("description", card.description() == null ? "" : card.description())
                 .update(keyHolder);
         int id = keyHolder.getKey().intValue();
         return new Card(id, card.name(), card.attack(), card.hitPoints(),
-                card.rarity(), card.exclusive(), card.imageUrl(), card.description());
+                card.rarity(), card.exclusive(), card.period(), card.imageUrl(), card.description());
     }
 
     /** Returns true if a row was deleted. */

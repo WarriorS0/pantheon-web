@@ -6,11 +6,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/tcg")
 public class TcgController {
+
+    public record FilterOption<T>(String name, T value) {
+    }
+
+    public record FiltersResponse(
+            List<FilterOption<Integer>> rarity,
+            List<FilterOption<Boolean>> exclusive,
+            List<FilterOption<Integer>> period
+    ) {
+    }
 
     private final TcgService tcgService;
 
@@ -27,8 +38,9 @@ public class TcgController {
     @GetMapping("/card")
     public Map<String, Object> getAllCards(
             @RequestParam(name = "exclusive", required = false) Boolean exclusive,
-            @RequestParam(name = "rarity", required = false) Integer rarity) {
-        return Map.of("card_list", tcgService.getCards(exclusive, rarity));
+            @RequestParam(name = "rarity", required = false) Integer rarity,
+            @RequestParam(required = false) Integer period) {
+        return Map.of("card_list", tcgService.getCards(exclusive, rarity, period));
     }
 
     /** GET /api/v1/tcg/card/{id} -> a single card, or 404 */
@@ -60,5 +72,38 @@ public class TcgController {
             @RequestParam("origin_hp") int originHp,
             @RequestParam("opponent_hp") int opponentHp) {
         return ResponseEntity.ok(tcgService.fight(origin, opponent, originHp, opponentHp));
+    }
+
+    @GetMapping("/filters")
+    public FiltersResponse getFilters() {
+        List<FilterOption<Integer>> rarities = List.of(
+                new FilterOption<>("Common", 1),
+                new FilterOption<>("Uncommon", 2),
+                new FilterOption<>("Rare", 3),
+                new FilterOption<>("Epic", 4),
+                new FilterOption<>("Legendary", 5)
+        );
+
+        List<FilterOption<Boolean>> exclusives = List.of(
+                new FilterOption<>("Non-exclusive", false),
+                new FilterOption<>("Exclusive", true)
+        );
+
+        List<FilterOption<Integer>> periods = List.of(
+                new FilterOption<>("Past", 1),
+                new FilterOption<>("Present", 2),
+                new FilterOption<>("Future", 3)
+        );
+
+        return new FiltersResponse(rarities, exclusives, periods);
+    }
+
+    @GetMapping("/draw")
+    public ResponseEntity<Card> drawCard(
+            @RequestParam(name = "sessionId") int sessionId,
+            @RequestParam(name = "period") int period
+    ) {
+        Card drawnCard = tcgService.drawCard(sessionId, period);
+        return ResponseEntity.ok(drawnCard);
     }
 }

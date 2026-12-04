@@ -35,11 +35,11 @@
     // Priorités des messages
     const P = { CHATTER: 0, CONTEXT: 1, HELP: 2, CRITICAL: 3 };
 
-    const IDLE_MS = 3000;          // inactivité avant intervention
-    const BUBBLE_MS = 900;         // durée d'affichage d'une bulle (hors action)
+    const IDLE_MS = 3000;           // inactivité avant intervention
+    const BUBBLE_MS = 900;          // durée d'affichage d'une bulle (hors action)
     const CLIPPY_NAG_MS = 150;    // en mode Clippy, il revient insister
 
-    const defaults = { level: 2, muted: false, minimized: false };
+    const defaults = { level: 2, muted: false };
 
     function loadSettings() {
         try {
@@ -49,7 +49,6 @@
             return {
                 level: clamp(Number(parsed.level ?? defaults.level), 0, LEVELS.length - 1),
                 muted: Boolean(parsed.muted),
-                minimized: Boolean(parsed.minimized),
             };
         } catch {
             return { ...defaults }; // navigation privée, stockage bloqué…
@@ -91,9 +90,8 @@
       <p id="mnemo-level-help" class="mnemo__help">Muette ↔ Discrète ↔ Normale ↔ Bavarde ↔ Clippy</p>
       <div class="mnemo__row">
         <button type="button" id="mnemo-mute" aria-pressed="false"></button>
-        
       </div>
-      <p class="mnemo__help">Raccourcis : <kbd>Alt</kbd>+<kbd>M</kbd> ouvrir/réduire · <kbd>Échap</kbd> fermer la bulle</p>
+      <p class="mnemo__help">Raccourcis : <kbd>Alt</kbd>+<kbd>M</kbd> ouvrir/fermer · <kbd>Échap</kbd> fermer la bulle</p>
     </div>
 
     <div class="mnemo__bar">
@@ -119,7 +117,6 @@
     const levelInput = $("mnemo-level");
     const levelName = $("mnemo-level-name");
     const muteBtn = $("mnemo-mute");
-
 
     function avatarSVG() {
         // Pixel-art 16x16 : une disquette avec des ailes de luciole. Couleurs via CSS (currentColor & vars).
@@ -165,7 +162,7 @@
         const now = Date.now();
 
         if (!msg.force) {
-            if (settings.muted || settings.minimized) return false;
+            if (settings.muted) return false;
             if (msg.priority < level.minPriority) return false;
             if (msg.once && seen.has(msg.once)) return false;
             const critical = msg.priority >= P.CRITICAL;
@@ -235,37 +232,26 @@
         levelName.textContent = LEVELS[settings.level].name;
         muteBtn.textContent = settings.muted ? "Laisser parler Mnémo" : "Faire taire Mnémo";
         muteBtn.setAttribute("aria-pressed", String(settings.muted));
-
-        root.classList.toggle("mnemo--min");
-        root.classList.toggle("mnemo--clippy", isClippy());
-
-        if (settings.minimized) {
-            bubble.hidden = true;
-            panel.hidden = true;
-
-        }
+        // Le style Clippy dépend du niveau seulement : « Faire taire » ne change pas la taille de Mnémo.
+        root.classList.toggle("mnemo--clippy", settings.level === LEVELS.length - 1);
     }
 
     // Ferme le panneau de réglages et la bulle : il ne reste que l'icône.
     function closeAll() {
         panel.hidden = true;
-
+        avatarBtn.setAttribute("aria-expanded", "false");
         if (!bubble.hidden) hideBubble();
     }
 
     // Clic sur l'icône : si quelque chose est ouvert, on referme tout ;
-    // sinon on ouvre les réglages (et on sort de l'état réduit).
+    // sinon on ouvre les réglages.
     avatarBtn.addEventListener("click", () => {
-        if (settings.minimized) {
-            settings.minimized = false;
-            saveSettings();
-            render();
-        } else if (!panel.hidden || !bubble.hidden) {
+        if (!panel.hidden || !bubble.hidden) {
             closeAll();
             return;
         }
         panel.hidden = false;
-
+        avatarBtn.setAttribute("aria-expanded", "true");
         levelInput.focus();
     });
 
@@ -291,23 +277,13 @@
         live.textContent = settings.muted ? "Mnémo est silencieux." : "Mnémo peut de nouveau parler.";
     });
 
-    minBtn.addEventListener("click", () => {
-        settings.minimized = !settings.minimized;
-        saveSettings();
-        render();
-        if (settings.minimized) {
-            clearTimeout(nagTimer);
-            avatarBtn.focus();
-        }
-    });
-
     $("mnemo-close").addEventListener("click", hideBubble);
 
     document.addEventListener("keydown", (e) => {
         if (e.altKey && e.key.toLowerCase() === "m") {
             e.preventDefault();
-            minBtn.click();
-            if (!settings.minimized) avatarBtn.focus();
+            avatarBtn.click();
+            if (panel.hidden) avatarBtn.focus();
         } else if (e.key === "Escape" && !bubble.hidden) {
             hideBubble();
         }

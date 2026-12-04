@@ -114,8 +114,6 @@
 .mnemo--clippy .mnemo__bubble { border-color: #facc15; background: #fef9c3; color: #1f2937; font-size: 1rem; }
 .mnemo--clippy .mnemo__bubble button { color: #1f2937; background: #fde68a; }
 
-/* Réduite : seulement l'avatar + le bouton "Agrandir" */
-.mnemo--min .mnemo__svg { width: 36px; height: 36px; }
 
 /* Respect des préférences d'animation */
 @media (prefers-reduced-motion: reduce) {
