@@ -2,6 +2,7 @@ const canvas = document.getElementById("museum-canvas");
 const ctx = canvas.getContext("2d");
 
 const TILE = 32;
+const CARDS_API_URL = "http://canalstream.ddns.net:8081/api/v1/tcg/card";
 
 // Légende ASCII :
 // ' ' = vide / transparent (-1)
@@ -10,6 +11,7 @@ const TILE = 32;
 // '=' = couloir / tapis (2)
 // '^' = escalier monter (3)
 // 'v' = escalier descendre (4)
+// '*' = borne / carte à aller voir (5 -> convertie en sol 0 après placement)
 function parseAsciiFloor(rows) {
   const map = {
     " ": -1,
@@ -17,7 +19,8 @@ function parseAsciiFloor(rows) {
     "#": 1,
     "=": 2,
     "^": 3,
-    "v": 4
+    "v": 4,
+    "*": 5
   };
 
   return rows.map((line) =>
@@ -34,44 +37,27 @@ const FLOORS = [
     tiles: parseAsciiFloor([
       "#######     ########################",
       "#.#^#.#     #......................#",
-      "#.....#######......................#",
+      "#.....#######......*.........*.....#",
       "#.....=======......................#",
-      "#.....=======......................#",
-      "#.....#######......................#",
-      "#.....#     #......................#",
+      "#.....=======...........*..........#",
+      "#..*..#######......................#",
+      "#.....#     #......*.........*.....#",
       "#######     #......................#",
       "            #=====##################",
       "            #=====#                 ",
       "#############=====##################",
       "#......................#...........#",
+      "#...*.....*............#.....*.....#",
       "#......................#...........#",
       "#......................#...........#",
-      "#......................#...........#",
-      "#......................#####===#####",
+      "#...*.....*............#####===#####",
       "#..................................#",
       "#..................................#",
-      "#..............#====#..............#",
+      "#...*.....*....#====#.......*......#",
       "#..............#====#..............#",
       "################====################"
     ]),
-    booths: [
-      {
-        id: "open-2006",
-        x: 4 * TILE, y: 13 * TILE,
-        year: "2006", era: "2006–2016", color: "#10b981",
-        title: "Savoirs Ouverts & Web Collaboratif (2006)",
-        summary: "Montée en puissance des encyclopédies libres et des ressources éducatives ouvertes.",
-        clarity: 1.0
-      },
-      {
-        id: "mobile-2012",
-        x: 22 * TILE, y: 4 * TILE,
-        year: "2012", era: "2006–2016", color: "#10b981",
-        title: "Connectivité Mobile & Science Citoyenne (2012)",
-        summary: "Accès massif aux cartes, capteurs et données partagées depuis le terrain.",
-        clarity: 1.0
-      }
-    ]
+    booths: []
   },
   {
     id: 1,
@@ -81,44 +67,27 @@ const FLOORS = [
     tiles: parseAsciiFloor([
       "####### ############################",
       "#.#v#.# #..........................#",
+      "#.....# #.....*............*.......#",
+      "#.....# #.............*............#",
+      "#.....# #........*............*....#",
       "#.....# #..........................#",
-      "#.....# #..........................#",
-      "#.....# #..........................#",
-      "#.....# #..........................#",
-      "#.....# #...##############===#######",
+      "#..*..# #...##############===#######",
       "#.....# #...#            #===#      ",
       "#.....# #...#            #===#      ",
       "#.....# #...#            #===#      ",
       "#.....# #...#            #===#      ",
       "#.....# #...######## #####===#######",
+      "#..*..# #..........# #.............#",
       "#.....# #..........# #.............#",
-      "#.....# #..........# #.............#",
-      "#.....# #..........# #.............#",
-      "#.....###..........# #.............#",
+      "#.....# #.....*....# #.............#",
+      "#.....###..........# #..*.......*..#",
       "#.....===..........# #.............#",
-      "#.....===..........# #.............#",
-      "#.....###..........# #.............#",
+      "#.....===....*.....# #.............#",
+      "#..*..###..........# #.............#",
       "#.....# #..........# #.....#^#.....#",
       "####### ############ ###############"
     ]),
-    booths: [
-      {
-        id: "solar-2020",
-        x: 6 * TILE, y: 4 * TILE,
-        year: "2020", era: "2016–2026", color: "#10b981",
-        title: "Chute des Coûts Solaires & Stockage (2020)",
-        summary: "Le solaire et les batteries deviennent compétitifs et transforment les réseaux.",
-        clarity: 1.0
-      },
-      {
-        id: "bio-2023",
-        x: 24 * TILE, y: 14 * TILE,
-        year: "2023", era: "2016–2026", color: "#10b981",
-        title: "Recherche Ouverte & Modèles Scientifiques (2023)",
-        summary: "Accélération de la simulation, de la biologie computationnelle et des outils libres.",
-        clarity: 1.0
-      }
-    ]
+    booths: []
   },
   {
     id: 2,
@@ -128,46 +97,88 @@ const FLOORS = [
     tiles: parseAsciiFloor([
       "########             ###############",
       "#......#             #.............#",
-      "#......###############.............#",
+      "#..*...###############......*......#",
       "#......===============.............#",
-      "#......###############.............#",
+      "#......###############..*.......*..#",
       "#==#####             #.............#",
       "#==#         ##############===######",
       "#==# #########............#===#     ",
-      "#==# #========............#===#     ",
+      "#==# #========..*......*..#===#     ",
       "#==# #=#######............#===#     ",
       "#==# #=#     #######===####===####  ",
       "#==# #=#           #===#.........#  ",
-      "#==# #=########### #===#.........#  ",
+      "#==# #=########### #===#......*..#  ",
       "#==# #...........# #===#.........#  ",
-      "#==# #...........# #===#.........#  ",
+      "#==# #..*.....*..# #===#..*......#  ",
       "#==# #...........# #===#.........#  ",
       "#==#################===###=====###  ",
       "#........................#=====#    ",
-      "#........................#=====#    ",
+      "#.....*.........*........#=====#    ",
       "#........................#=#v#=#    ",
       "################################    "
     ]),
-    booths: [
-      {
-        id: "mesh-2034",
-        x: 7 * TILE, y: 4 * TILE,
-        year: "2034", era: "2026–2046", color: "#6366f1",
-        title: "Réseaux Coopératifs Sobres (2034)",
-        summary: "Souvenir fragile de 2034 : mutualisation locale de l'énergie et des communs numériques.",
-        clarity: 0.65
-      },
-      {
-        id: "bio-2044",
-        x: 25 * TILE, y: 13 * TILE,
-        year: "2044", era: "2026–2046", color: "#6366f1",
-        title: "Matériaux Vivants & Réparables (2044)",
-        summary: "Souvenir instable de 2046 : surfaces et structures capables de s'auto-réparer.",
-        clarity: 0.35
-      }
-    ]
+    booths: []
   }
 ];
+
+function extractCardsPayload(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.card_list)) return payload.card_list;
+  if (Array.isArray(payload?.cards)) return payload.cards;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+}
+
+function buildBoothsForFloor(floorObj, cards) {
+  const spots = [];
+  for (let r = 0; r < floorObj.tiles.length; r++) {
+    for (let c = 0; c < floorObj.tiles[r].length; c++) {
+      if (floorObj.tiles[r][c] === 5) {
+        floorObj.tiles[r][c] = 0;
+        spots.push({ x: c * TILE, y: r * TILE });
+      }
+    }
+  }
+
+  return spots.map((pos, idx) => {
+    const card = cards[idx] || null;
+    const isFuture = floorObj.id === 2;
+    return {
+      id: card ? `card-${card.id}` : `booth-${floorObj.id}-${idx}`,
+      x: pos.x,
+      y: pos.y,
+      year: card ? card.name : `OBJ ${idx + 1}`,
+      era: isFuture ? "2026–2046" : "2006–2026",
+      color: card?.exclusive ? "#eab308" : (isFuture ? "#6366f1" : "#10b981"),
+      title: card ? card.name : "Objet du musée",
+      summary: card ? card.description : "",
+      card,
+      clarity: isFuture ? 0.65 : 1.0
+    };
+  });
+}
+
+function populateBoothsFromCards(cards) {
+  FLOORS.forEach((fl) => {
+    // period 1 -> étage 0, period 2 -> étage 1, period 3 -> étage 2 (fallback sur toutes les cartes si vide)
+    const matchingPeriod = cards.filter((c) => Number(c.period) === fl.id + 1);
+    const pool = matchingPeriod.length > 0 ? matchingPeriod : cards;
+    fl.booths = buildBoothsForFloor(fl, pool);
+  });
+}
+
+async function loadMuseumCards() {
+  try {
+    const res = await fetch(CARDS_API_URL, { headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const cards = extractCardsPayload(data);
+    populateBoothsFromCards(cards);
+  } catch (err) {
+    console.warn("Erreur fetch cartes musée :", err);
+    populateBoothsFromCards([]);
+  }
+}
 
 let currentFloorIdx = 0;
 let stairCooldown = 0;
@@ -560,4 +571,5 @@ setInterval(() => {
 }, 16);
 
 syncFloorBadge();
+loadMuseumCards();
 renderCanvas();

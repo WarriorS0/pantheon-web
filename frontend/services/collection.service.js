@@ -2,10 +2,13 @@
   "use strict";
 
   const TCG_ENDPOINT_PREFIX = "/api/v1/tcg";
-  const DEFAULT_API_URL = "http://localhost:8081";
+  const DEFAULT_API_URL = "http://canalstream.ddns.net:8081";
 
   function getApiBase() {
-    const baseUrl = (window.ENV?.API_URL || DEFAULT_API_URL).replace(/\/+$/, "");
+    const baseUrl = (window.ENV?.API_URL || DEFAULT_API_URL).replace(
+      /\/+$/,
+      "",
+    );
     return `${baseUrl}${TCG_ENDPOINT_PREFIX}`;
   }
 
@@ -45,7 +48,10 @@
       }
       return await response.json();
     } catch (err) {
-      console.warn(`[CollectionService] Fallback mock pour ${path} :`, err.message);
+      console.warn(
+        `[CollectionService] Fallback mock pour ${path} :`,
+        err.message,
+      );
       return fallbackFactory();
     }
   }
