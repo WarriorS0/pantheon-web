@@ -6,6 +6,8 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public class SessionRepository {
 
@@ -34,5 +36,37 @@ public class SessionRepository {
                 .query(Integer.class)
                 .single();
         return count != null && count > 0;
+    }
+
+    public Optional<Integer> findTokensById(int sessionId) {
+        return jdbc.sql("""
+                    SELECT tokens
+                    FROM session
+                    WHERE id = :sessionId
+                    """)
+                .param("sessionId", sessionId)
+                .query(Integer.class)
+                .optional();
+    }
+
+    public int consumeToken(int sessionId) {
+        return jdbc.sql("""
+                    UPDATE session
+                    SET tokens = tokens - 1
+                    WHERE id = :sessionId AND tokens > 0
+                    """)
+                .param("sessionId", sessionId)
+                .update();
+    }
+
+    public int addTokens(int sessionId, int amount) {
+        return jdbc.sql("""
+                    UPDATE session
+                    SET tokens = tokens + :amount
+                    WHERE id = :sessionId
+                    """)
+                .param("sessionId", sessionId)
+                .param("amount", amount)
+                .update();
     }
 }
