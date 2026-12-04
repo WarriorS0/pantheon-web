@@ -2,7 +2,7 @@ const canvas = document.getElementById("museum-canvas");
 const ctx = canvas.getContext("2d");
 
 const TILE = 32;
-const CARDS_API_URL = "http://canalstream.ddns.net:8081/api/v1/tcg/card";
+const CARDS_API_URL = "/api/v1/tcg/card";
 
 // Légende ASCII :
 // ' ' = vide / transparent (-1)
