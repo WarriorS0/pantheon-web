@@ -119,6 +119,9 @@
     const levelInput = $("mnemo-level");
     const levelName = $("mnemo-level-name");
     const muteBtn = $("mnemo-mute");
+    const notif = new Audio('sound/notif.mp3');
+
+
 
     function avatarSVG() {
         // Pixel-art 16x16 : une disquette avec des ailes de luciole. Couleurs via CSS (currentColor & vars).
@@ -215,6 +218,7 @@
     // Tire au hasard sans répéter la dernière phrase du même lot.
     const lastPicked = new Map();
     function pick(arr) {
+        notif.play();
         if (arr.length < 2) return arr[0];
         let item;
         do {
