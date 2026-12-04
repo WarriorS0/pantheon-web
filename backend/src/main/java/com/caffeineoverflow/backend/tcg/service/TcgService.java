@@ -46,6 +46,16 @@ public class TcgService {
         return cardRepository.findById(id);
     }
 
+    public List<Card> getInventory(int sessionId) {
+        if (!sessionRepository.existsById(sessionId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Session introuvable ou interdite : " + sessionId
+            );
+        }
+        return cardRepository.findBySessionId(sessionId);
+    }
+
     public Card createCard(Card card) {
         return cardRepository.insert(card);
     }

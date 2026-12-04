@@ -106,4 +106,10 @@ public class TcgController {
         Card drawnCard = tcgService.drawCard(sessionId, period);
         return ResponseEntity.ok(drawnCard);
     }
+
+    @GetMapping("/get-inventory")
+    public ResponseEntity<List<Card>> getInventory(@RequestParam(name = "sessionId") int sessionId) {
+        List<Card> inventory = tcgService.getInventory(sessionId);
+        return ResponseEntity.ok(inventory);
+    }
 }

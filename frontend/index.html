@@ -8,39 +8,34 @@
 </head>
 <body>
 
-  <!-- BARRE SUPÉRIEURE -->
-  <header class="top-bar">
-    <!-- Haut gauche : Compte + Collection -->
-    <div class="nav-left">
-      <a href="#compte" class="btn-nav">
-        <span class="nav-title">Compte</span>
-        <span class="nav-sub">Profil & Combats</span>
-      </a>
-      <a href="#collection" class="btn-nav">
-        <span class="nav-title">Collection</span>
-        <span class="nav-sub">Mes cartes</span>
-      </a>
-    </div>
+  <!-- ENTÊTE -->
+  <header class="site-header">
+    <div class="event-banner">LA NUIT DE L'INFO 2026</div>
 
-    <!-- Centre : Frise chronologique -->
-    <div class="timeline">
-      <span>2006 · PASSÉ</span>
-      <span class="sep">/</span>
-      <span class="active">2026 · PRÉSENT</span>
-      <span class="sep">/</span>
-      <span>2046 · FUTUR</span>
-    </div>
-
-    <!-- Haut droite : Menu déroulant Informations -->
-    <details class="info-dropdown">
-      <summary class="btn-nav">Informations ▾</summary>
-      <div class="dropdown-content">
-        <!-- Ajoute ou modifie tes informations ici -->
-        <p><strong>Le projet :</strong> Explorez 40 ans d'inventions, de 2006 à 2046.</p>
-        <p><strong>Le jeu :</strong> Déplacez votre personnage, collectez des cartes d'innovations et affrontez d'autres visiteurs.</p>
-        <p><strong>Équipe :</strong> Nuit de l'Info 2026.</p>
+    <div class="top-bar">
+      <!-- Haut gauche : Compte + Collection -->
+      <div class="nav-left">
+        <a href="#compte" class="btn-nav">
+          <span class="nav-title">Compte</span>
+          <span class="nav-sub">Profil & Combats</span>
+        </a>
+        <a href="collection.html" class="btn-nav">
+          <span class="nav-title">Collection</span>
+          <span class="nav-sub">Mes cartes</span>
+        </a>
       </div>
-    </details>
+
+      <!-- Haut droite : Menu déroulant Informations -->
+      <details class="info-dropdown">
+        <summary class="btn-nav">Informations ▾</summary>
+        <div class="dropdown-content">
+          <!-- Ajoute ou modifie tes informations ici -->
+          <p><strong>Le projet :</strong> Explorez 40 ans d'inventions, de 2006 à 2046.</p>
+          <p><strong>Le jeu :</strong> Déplacez votre personnage, collectez des cartes d'innovations et affrontez d'autres visiteurs.</p>
+          <p><strong>Équipe :</strong> Nuit de l'Info 2026.</p>
+        </div>
+      </details>
+    </div>
   </header>
 
   <!-- CONTENU PRINCIPAL -->
@@ -69,7 +64,10 @@
 
     <!-- Zone centrale basse : Bouton Lancer + Commandes -->
     <section class="launch-zone">
-      <a href="#jeu" class="btn-play">Lancer le jeu</a>
+      <a href="game.html" class="btn-play">
+        <span class="btn-play-icon" aria-hidden="true">▶</span>
+        <span>Lancer le jeu</span>
+      </a>
 
       <div class="controls-box">
         <div class="control-group">
@@ -89,19 +87,6 @@
       </div>
     </section>
   </main>
-
-  <!-- ZONE 3D EN BAS DE PAGE -->
-  <section id="musee-3d-container">
-    <div class="viewport-header">
-      <span>APERÇU 3D // PLAN DU MUSÉE</span>
-      <span class="status">EN ATTENTE DU MOTEUR 3D</span>
-    </div>
-    <div class="viewport-stage">
-      <!-- Remplace ce bloc par ton canvas Three.js / WebGL -->
-      <div class="grid-3d"></div>
-      <p class="placeholder-text">Zone réservée à la représentation 3D du musée</p>
-    </div>
-  </section>
 
 </body>
 </html>

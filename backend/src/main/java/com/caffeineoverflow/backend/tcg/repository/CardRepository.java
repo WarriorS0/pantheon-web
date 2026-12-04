@@ -81,6 +81,19 @@ public class CardRepository {
                 .optional();
     }
 
+    public List<Card> findBySessionId(int sessionId) {
+        return jdbc.sql("""
+                    SELECT c.id, c.name, c.attack, c.hit_points, c.rarity, c.exclusive, c.period, c.image_url, c.description
+                    FROM cards c
+                    INNER JOIN session_cards sc ON sc.card_id = c.id
+                    WHERE sc.session_id = :sessionId
+                    ORDER BY c.id ASC
+                    """)
+                .param("sessionId", sessionId)
+                .query(CARD_MAPPER)
+                .list();
+    }
+
     public List<Card> findAvailableForDraw(int sessionId, int period) {
         return jdbc.sql("""
                     SELECT c.*
