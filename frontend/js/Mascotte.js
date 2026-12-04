@@ -29,17 +29,17 @@
         { name: "Discrète", minPriority: 3, cooldownMs: 20000 },
         { name: "Normale",  minPriority: 2, cooldownMs: 8000 },
         { name: "Bavarde",  minPriority: 1, cooldownMs: 3000 },
-        { name: "Clippy",   minPriority: 0, cooldownMs: 0 },
+        { name: "Clippy",   minPriority: 0, cooldownMs: 30 },
     ];
 
     // Priorités des messages
     const P = { CHATTER: 0, CONTEXT: 1, HELP: 2, CRITICAL: 3 };
 
-    const IDLE_MS = 30000;          // inactivité avant intervention
-    const BUBBLE_MS = 9000;         // durée d'affichage d'une bulle (hors action)
-    const CLIPPY_NAG_MS = 15000;    // en mode Clippy, il revient insister
+    const IDLE_MS = 3000;           // inactivité avant intervention
+    const BUBBLE_MS = 4500;          // durée d'affichage d'une bulle (hors action)
+    const CLIPPY_NAG_MS = 650;    // en mode Clippy, il revient insister
 
-    const defaults = { level: 2, muted: false, minimized: false };
+    const defaults = { level: 2, muted: false };
 
     function loadSettings() {
         try {
@@ -49,7 +49,6 @@
             return {
                 level: clamp(Number(parsed.level ?? defaults.level), 0, LEVELS.length - 1),
                 muted: Boolean(parsed.muted),
-                minimized: Boolean(parsed.minimized),
             };
         } catch {
             return { ...defaults }; // navigation privée, stockage bloqué…
@@ -89,8 +88,10 @@
       <input type="range" id="mnemo-level" min="0" max="${LEVELS.length - 1}" step="1"
              aria-describedby="mnemo-level-help" />
       <p id="mnemo-level-help" class="mnemo__help">Muette ↔ Discrète ↔ Normale ↔ Bavarde ↔ Clippy</p>
-      <button type="button" id="mnemo-mute" aria-pressed="false"></button>
-      <p class="mnemo__help">Raccourcis : <kbd>Alt</kbd>+<kbd>M</kbd> ouvrir/réduire · <kbd>Échap</kbd> fermer la bulle</p>
+      <div class="mnemo__row">
+        <button type="button" id="mnemo-mute" aria-pressed="false"></button>
+      </div>
+      <p class="mnemo__help">Raccourcis : <kbd>Alt</kbd>+<kbd>M</kbd> ouvrir/fermer · <kbd>Échap</kbd> fermer la bulle</p>
     </div>
 
     <div class="mnemo__bar">
@@ -100,7 +101,6 @@
         ${avatarSVG()}
         <span class="visually-hidden">Réglages de Mnémo</span>
       </button>
-      <button type="button" class="mnemo__min" id="mnemo-min" aria-pressed="false"></button>
     </div>
 
     <div class="visually-hidden" id="mnemo-live" aria-live="polite" aria-atomic="true"></div>
@@ -117,7 +117,6 @@
     const levelInput = $("mnemo-level");
     const levelName = $("mnemo-level-name");
     const muteBtn = $("mnemo-mute");
-    const minBtn = $("mnemo-min");
 
     function avatarSVG() {
         // Pixel-art 16x16 : une disquette avec des ailes de luciole. Couleurs via CSS (currentColor & vars).
@@ -217,7 +216,23 @@
             say(pick([
                 { text: "On dirait que vous visitez un musée ! Voulez-vous de l'aide pour visiter le musée ?", priority: P.CHATTER },
                 { text: "Je suis toujours là ! Vous saviez que les souvenirs de 2046 s'effacent ? Moi oui. Je le sais. Tout le temps.", priority: P.CHATTER },
-                { text: "Vous n'avez rien fait depuis 3 secondes. Tout va bien ?", priority: P.CHATTER },
+
+
+                {text:"Besoin d'aide pour faire semblant d'avoir compris le message artistique de cette salle ?",priority: P.CHATTER},
+                {text:"Il semble que vous prenez une photo. Voulez-vous que je la classe directement dans le dossier 'À ne jamais rouvrir' ?",priority: P.CHATTER},
+                {text:"Rappel amical : toucher les vitrines laisse des traces de doigts, et je n'ai pas de bras pour nettoyer.",priority: P.CHATTER},
+                {text: "Ne faites pas attention à moi, je suis juste là pour donner l'impression que ce musée a un gros budget numérique.",priority: P.CHATTER},
+
+                {text:"Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire.",priority: P.CHATTER},
+
+                {text:"Si vous voyez un objet qui ressemble exactement à quelque chose que vous avez chez vous, félicitations : vous êtes officiellement une pièce de musée.",priority: P.CHATTER},
+
+                {text: "Pssst. Si quelqu'un vous demande ce que vous avez retenu de cette visite, dites simplement 'C'est très révélateur de notre rapport au temps'. Ça marche à tous les coups.",priority: P.CHATTER},
+
+                {text:"Je vous observe depuis tout à l'heure. Vous avez exactement la tête de quelqu'un qui cherche où sont les toilettes.",priority: P.CHATTER},
+
+                {text:"Alerte : le niveau de culture générale de cette pièce vient d'augmenter de 0,04% grâce à votre présence.",priority: P.CHATTER},
+
             ]));
         }, CLIPPY_NAG_MS);
     }
@@ -233,27 +248,27 @@
         levelName.textContent = LEVELS[settings.level].name;
         muteBtn.textContent = settings.muted ? "Laisser parler Mnémo" : "Faire taire Mnémo";
         muteBtn.setAttribute("aria-pressed", String(settings.muted));
-        minBtn.textContent = settings.minimized ? "Agrandir" : "Réduire";
-        minBtn.setAttribute("aria-pressed", String(settings.minimized));
-        root.classList.toggle("mnemo--min", settings.minimized);
-        root.classList.toggle("mnemo--clippy", isClippy());
-        if (settings.minimized) {
-            bubble.hidden = true;
-            panel.hidden = true;
-            avatarBtn.setAttribute("aria-expanded", "false");
-        }
+        // Le style Clippy dépend du niveau seulement : « Faire taire » ne change pas la taille de Mnémo.
+        root.classList.toggle("mnemo--clippy", settings.level === LEVELS.length - 1);
     }
 
+    // Ferme le panneau de réglages et la bulle : il ne reste que l'icône.
+    function closeAll() {
+        panel.hidden = true;
+        avatarBtn.setAttribute("aria-expanded", "false");
+        if (!bubble.hidden) hideBubble();
+    }
+
+    // Clic sur l'icône : si quelque chose est ouvert, on referme tout ;
+    // sinon on ouvre les réglages.
     avatarBtn.addEventListener("click", () => {
-        if (settings.minimized) {
-            settings.minimized = false;
-            saveSettings();
-            render();
+        if (!panel.hidden || !bubble.hidden) {
+            closeAll();
+            return;
         }
-        const open = panel.hidden;
-        panel.hidden = !open;
-        avatarBtn.setAttribute("aria-expanded", String(open));
-        if (open) levelInput.focus();
+        panel.hidden = false;
+        avatarBtn.setAttribute("aria-expanded", "true");
+        levelInput.focus();
     });
 
     levelInput.addEventListener("input", () => {
@@ -269,18 +284,13 @@
     muteBtn.addEventListener("click", () => {
         settings.muted = !settings.muted;
         saveSettings();
+        render();
         if (settings.muted) {
-            hideBubble();
+            closeAll();
             clearTimeout(nagTimer);
+            avatarBtn.focus(); // le focus ne doit pas rester dans le panneau caché
         }
-        render();
         live.textContent = settings.muted ? "Mnémo est silencieux." : "Mnémo peut de nouveau parler.";
-    });
-
-    minBtn.addEventListener("click", () => {
-        settings.minimized = !settings.minimized;
-        saveSettings();
-        render();
     });
 
     $("mnemo-close").addEventListener("click", hideBubble);
@@ -288,8 +298,8 @@
     document.addEventListener("keydown", (e) => {
         if (e.altKey && e.key.toLowerCase() === "m") {
             e.preventDefault();
-            minBtn.click();
-            if (!settings.minimized) avatarBtn.focus();
+            avatarBtn.click();
+            if (panel.hidden) avatarBtn.focus();
         } else if (e.key === "Escape" && !bubble.hidden) {
             hideBubble();
         }
@@ -393,8 +403,14 @@
             say({
                 text: "Toujours là ? Astuce : « Téléportation Aléatoire » vous dépose devant une borne au hasard.",
                 priority: P.HELP, mood: "sleepy",
-                actions: [{ label: "Me téléporter", run: () => click("btn-random") }],
-            });
+                //actions: [{ label: "Me téléporter", run: () => click("btn-random") }]
+
+            },
+                {text : " Vous avancez à une vitesse moyenne de 1,4 km/h. À ce rythme, vous aurez fini la visite avant la fin du millénaire.",priority: P.HELP},
+                {text : "Vous avez l'air pensif. Dois-je lancer une recherche sur 'Pourquoi le temps passe-t-il aussi vite' ?",priority: P.HELP},
+                { text: "Vous n'avez rien fait depuis 3 secondes. Tout va bien ?", priority: P.HELP },
+                {text : "Il semble que vous soyez debout depuis un moment. Avez-vous pensé à reposer vos jambes ? Non ? Très bien, je note.",priority: P.HELP}
+                );
         }, IDLE_MS);
     }
     ["keydown", "pointerdown", "pointermove", "wheel"].forEach((evt) =>
