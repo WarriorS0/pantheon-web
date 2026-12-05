@@ -11,3 +11,6 @@ Le paquet NPM Litha Espresso est disponible ici : https://www.npmjs.com/package/
 - Démarrez le backend : `./gradlew bootRun`
 
 Puis rendez-vous sur votre page web : https://domaine.fr/pantheon-web/frontend.
+
+### Crédits 
+L'équipe CaffeineOverflow
